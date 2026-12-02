@@ -184,7 +184,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
       {temExemplo && (
         <div className="revisao-exemplo">
           <div>
-            <b>Você está vendo um exemplo.</b> Um dia de coleta em Boipeba, plantado para
+            <b>Você está vendo um exemplo.</b> Um dia de coleta no território, plantado para
             demonstração. As sinalizações abaixo não foram escritas à mão: os registros
             passaram pelos mesmos detectores que rodam no celular do catador.
             <ul>

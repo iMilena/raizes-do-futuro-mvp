@@ -246,7 +246,7 @@ export function detectarSequenciaImprovavel(
       gravidade: 'atencao',
       motivo:
         `A coleta anterior foi a ${Math.round(metros)} metros daqui, há ${arredondar(minutos)} minutos `
-        + `(${arredondar(kmh)} km/h). É rápido demais para o trajeto na ilha.`,
+        + `(${arredondar(kmh)} km/h). É rápido demais para o trajeto no território.`,
       detalhes, registrosRelacionados: relacionados,
     };
   }

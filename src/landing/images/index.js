@@ -25,22 +25,22 @@ import logo192 from './webp/logo_raizes-192.webp';
 
 const srcset = (pares) => pares.map(([url, w]) => `${url} ${w}w`).join(', ');
 
-/** A baía de Boipeba no fim da tarde: barcos, coqueiros e casas na beira. */
-export const baiaBoipeba = {
+/** Uma baía do litoral no fim da tarde: barcos, coqueiros e casas na beira. */
+export const baiaLitoral = {
   fallback: baiaOriginal,
   webp: srcset([[baia739, 739]]),
   width: 739,
   height: 769,
-  alt: 'A baía de Boipeba no fim da tarde, com barcos na água calma e casas entre os coqueiros.',
+  alt: 'Uma baía no fim da tarde, com barcos na água calma e casas entre os coqueiros.',
 };
 
-/** Vista aérea de uma vila de Boipeba à beira-mar: a etapa "Circularidade" e a faixa de luz. */
+/** Vista aérea de uma vila à beira-mar: a etapa "Circularidade" e a faixa de luz. */
 export const vilaAerea = {
   fallback: vilaOriginal,
   webp: srcset([[vila800, 800], [vila1200, 1200], [vila1600, 1600]]),
   width: 1920,
   height: 1280,
-  alt: 'Vista aérea de uma vila de Boipeba, com casas de telhado de barro entre a mata e o mar.',
+  alt: 'Vista aérea de uma vila à beira-mar, com casas de telhado de barro entre a mata e o mar.',
 };
 
 /** Marca do projeto. */

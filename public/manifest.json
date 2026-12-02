@@ -1,8 +1,8 @@
 {
   "_nota": "start_url aponta para #/familia de propósito: quem instala o ícone no celular é a família, e antes ela caía no painel da operação (com Cofre Multisig e tudo). A operação usa o navegador no notebook, e tem o atalho abaixo.",
-  "name": "Raízes do Futuro — Boipeba",
+  "name": "Raízes do Futuro",
   "short_name": "Raízes",
-  "description": "Do resíduo à proteção da infância. Plataforma de impacto de Boipeba, BA.",
+  "description": "Do resíduo à proteção da infância. Plataforma de impacto comunitário.",
   "start_url": "./#/familia",
   "scope": "./",
   "shortcuts": [

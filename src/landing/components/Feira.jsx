@@ -5,7 +5,7 @@ import { feira } from '../data/content';
 import { usePrefereMenosMovimento } from '../hooks/usePrefereMenosMovimento';
 
 /**
- * A foto da feira de Moreré em tela cheia, com parallax suave: a foto anda
+ * A foto da feira da comunidade em tela cheia, com parallax suave: a foto anda
  * até 8% da própria altura enquanto a seção cruza a tela. Com menos movimento,
  * fica parada.
  */

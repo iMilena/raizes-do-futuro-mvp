@@ -14,16 +14,16 @@ const CONDICAO_DEMO = 5;  // Consulta pediátrica em dia
 const PASSOS = [
   {
     rot: 'Ponto de partida',
-    narracao: 'Boipeba, Bahia. O lixo chega na praia todos os dias — e 1 em cada 3 crianças da ilha vive em família sem renda fixa. Vamos seguir o caminho de um único quilo de vidro.',
+    narracao: 'Uma comunidade do litoral. O lixo chega na praia todos os dias — e 1 em cada 3 crianças da comunidade vive em família sem renda fixa. Vamos seguir o caminho de um único quilo de vidro.',
     tab: 'dashboard', foco: 'fluxo', dur: 4200,
     acao: ({ dispatch }) => dispatch({ type: 'RESET' }),
   },
   {
     rot: 'Coleta',
-    narracao: 'Dona Nilza registra 52 kg de vidro recolhidos na Praia de Cueira. No app real, foto e geolocalização compõem a evidência.',
+    narracao: 'Dona Nilza registra 52 kg de vidro recolhidos na Praia Norte. No app real, foto e geolocalização compõem a evidência.',
     tab: 'coleta', foco: 'coleta-form', dur: 3400,
     acao: ({ dispatch, toast }) => {
-      dispatch({ type: 'NOVA_COLETA', payload: { coletor: 'Dona Nilza', material: 'Vidro', kg: 52, local: 'Praia de Cueira', data: new Date().toISOString().slice(0, 10) } });
+      dispatch({ type: 'NOVA_COLETA', payload: { coletor: 'Dona Nilza', material: 'Vidro', kg: 52, local: 'Praia Norte', data: new Date().toISOString().slice(0, 10) } });
       toast('Coleta de 52 kg enviada');
     },
   },
@@ -105,7 +105,7 @@ const PASSOS = [
   },
   {
     rot: 'Retirada pelo Pix',
-    narracao: 'Dois toques e o dinheiro sai pelo Pix, em reais, na conta da família. Da praia de Cueira ao prato da criança — tudo rastreável, nada exposto.',
+    narracao: 'Dois toques e o dinheiro sai pelo Pix, em reais, na conta da família. Da praia ao prato da criança — tudo rastreável, nada exposto.',
     tab: 'familia', foco: 'saque', dur: 4000,
     acao: ({ dispatch, state, toast }) => {
       const f = state.familias.find(f => f.id === FAMILIA_DEMO);

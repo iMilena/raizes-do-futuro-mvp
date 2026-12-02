@@ -45,7 +45,7 @@ export const URL_TREND = '/trend-detective/';
 /** Página "Falar com a equipe". Aceita `?tipo=` para chegar com o assunto escolhido. */
 export const URL_CONTATO = '#/contato';
 
-/** Experiência "Explorar a ilha": o mapa de Boipeba com o ciclo animado. */
+/** Experiência "Explorar o território": o mapa com o ciclo animado. */
 export const URL_EXPLORAR = '#/explorar';
 
 /** O código-fonte, público. A seção de tecnologia aponta para cá. */

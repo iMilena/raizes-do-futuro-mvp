@@ -467,7 +467,7 @@ function Painel({ tab, setTab }) {
           </span>
           <div>
             <p className="pn-brand-name">Raízes do Futuro</p>
-            <p className="pn-brand-sub">{t('Boipeba · Cairu/BA')}</p>
+            <p className="pn-brand-sub">{t('Do resíduo à proteção da infância')}</p>
           </div>
         </div>
 

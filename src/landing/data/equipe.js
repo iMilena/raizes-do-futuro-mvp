@@ -9,7 +9,7 @@
        (ex.: '/equipe/milena.webp'), quadrada, 240 px basta. Sem foto, aparecem
        as iniciais.
      · `historico`: uma ou duas frases por idioma (formação, experiência,
-       ligação com Boipeba). Vazio, aparecem só nome e papel.
+       ligação com o território). Vazio, aparecem só nome e papel.
      · o reconhecimento da CNN: confirmar o texto abaixo.
 --------------------------------------------------------------------------- */
 

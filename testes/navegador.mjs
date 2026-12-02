@@ -322,7 +322,7 @@ try {
   ok(await ev('return __t.conta(".tour") === 0'), 'visitante que já viu o tour entra direto no painel');
   ok(await ev('return __t.tem("Para onde foi cada real de setembro")'), 'Dashboard renderiza');
   ok(await ev('return __t.tem("Raízes do Futuro")'), 'cabeçalho presente');
-  ok(await ev('return __t.tem("Boipeba")'), 'cabeçalho identifica o piloto');
+  ok(await ev('return !__t.tem("Boipeba")'), 'cabeçalho não amarra o projeto a um lugar');
   ok(await ev('return __t.tem("Solana")'), 'menciona Solana');
   /* O donut virou barra horizontal: comparar fatias de pizza é mais difícil
      do que comparar comprimentos, e a legenda ao lado obrigava a ir e voltar
@@ -674,7 +674,7 @@ try {
   ok(await ev('return __t.conta(".missao-passo") === 4'), '4 missões na trilha');
   ok(await ev('return __t.tem("Escolher onde guardar") && __t.tem("Meu PIN") && __t.tem("Meus compromissos") && __t.tem("Como retirar")'), 'as 4 missões sequenciais');
   ok(await ev('return __t.conta(".balao") === 1'), 'mascote com balão de fala');
-  ok(await ev('return __t.tem("caranguejo de Boipeba")'), 'mascote se apresenta como caranguejo de Boipeba');
+  ok(await ev('return __t.tem("caranguejo do mangue")'), 'mascote se apresenta como caranguejo do mangue');
   ok(await ev('return __t.tem("cofre digital que ninguém pode desviar")'), 'explica o conceito em 1 frase');
 
   // missão 1: escolher onde guardar (Decaf ou conta que já tem)

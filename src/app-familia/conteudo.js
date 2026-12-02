@@ -8,7 +8,7 @@
 --------------------------------------------------------------------------- */
 
 export const topo = {
-  selo: { destaque: 'Grátis', texto: 'App das famílias · Boipeba' },
+  selo: { destaque: 'Grátis', texto: 'App das famílias' },
   titulo: ['O Raízes na palma da ', 'mão.'],
   sub: 'No Raízes Família, cada família vê o dinheiro das suas entregas, acompanha o bônus dos filhos e fala com a agente do Raízes. É simples, tem letra grande e lê as informações em voz alta.',
   primario: 'Abrir e instalar o app',

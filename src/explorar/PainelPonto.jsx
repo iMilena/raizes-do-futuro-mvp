@@ -162,7 +162,7 @@ export function PainelPonto({ p, reduzir, aoIrPara }) {
           </a>
         ) : (
           <button type="button" className="p-cta" onClick={() => aoIrPara('coleta')}>
-            Ver o ciclo na ilha
+            Ver o ciclo no território
           </button>
         )}
       </div>

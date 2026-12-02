@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Foto } from '../landing/components/Foto';
-import { logoRaizes, baiaBoipeba } from '../landing/images';
+import { logoRaizes, baiaLitoral } from '../landing/images';
 import { URL_EXPLORAR, URL_SITE } from '../config.js';
 import { CONTATO } from './config.js';
 import { ASSUNTOS, FORMS, PROXIMO, PROXIMO_PADRAO, ROTULO } from './formularios.js';
@@ -316,7 +316,7 @@ export function Contato({ rota }) {
       <div className="layout">
         <aside className="side">
           <div className="bg">
-            <Foto imagem={baiaBoipeba} sizes="(max-width: 980px) 100vw, 48vw" prioridade />
+            <Foto imagem={baiaLitoral} sizes="(max-width: 980px) 100vw, 48vw" prioridade />
           </div>
           <div className="eyebrow">Falar com a equipe</div>
           <h1>
@@ -324,7 +324,7 @@ export function Contato({ rota }) {
           </h1>
           <p className="lead">
             Seja para investir, comprar o Relatório de Circularidade, levar o modelo para outra comunidade ou contar
-            essa história: quem responde é quem faz o ciclo acontecer em Boipeba.
+            essa história: quem responde é quem faz o ciclo acontecer no território.
           </p>
           <div className="promise">
             <div>
@@ -340,7 +340,7 @@ export function Contato({ rota }) {
               <span>seus dados só servem para responder você</span>
             </div>
           </div>
-          <div className="cap">Encontro comunitário · Boipeba</div>
+          <div className="cap">Vila à beira-mar</div>
         </aside>
 
         <main className="main" ref={principal}>
@@ -506,7 +506,7 @@ export function Contato({ rota }) {
                       Voltar ao site
                     </a>
                     <a className="btn btn-p" href={URL_EXPLORAR}>
-                      Explorar a ilha enquanto isso
+                      Explorar o território enquanto isso
                     </a>
                   </div>
                 </div>
@@ -534,7 +534,7 @@ export function Contato({ rota }) {
                   <i aria-hidden="true">03</i>
                   <p>
                     <b>Conversa com a equipe</b>
-                    <span>Por vídeo ou, se você vier à ilha, em Boipeba, com visita à coleta e à feira.</span>
+                    <span>Por vídeo ou presencialmente, com visita à coleta e à feira.</span>
                   </p>
                 </li>
               </ol>
