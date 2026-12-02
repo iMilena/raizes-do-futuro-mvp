@@ -1,5 +1,6 @@
 {
   "redirects": [
-    { "source": "/trend-detective", "destination": "/trend-detective/", "permanent": true }
+    { "source": "/trend-detective", "destination": "/trend-detective/", "permanent": true },
+    { "source": "/acompanhamento", "destination": "/acompanhamento/", "permanent": true }
   ]
 }
