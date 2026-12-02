@@ -17,10 +17,12 @@ export function Capa() {
       <div className="wrap capa-grid">
         <div>
           <div className="selos fu">
-            <span className="badge">
-              <b>{hero.selo.destaque}</b>
-              {hero.selo.texto}
-            </span>
+            {hero.selos.map((s) => (
+              <span className="badge" key={s.texto}>
+                <b>{s.destaque}</b>
+                {s.texto}
+              </span>
+            ))}
             <span className="fase">{hero.fase}</span>
           </div>
           <h1 className="fu" style={{ animationDelay: '.1s' }}>

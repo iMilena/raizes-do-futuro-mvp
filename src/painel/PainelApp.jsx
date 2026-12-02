@@ -596,7 +596,7 @@ function Painel({ tab, setTab }) {
 
           <footer className="pn-footer">
             <p>
-              <b>Plataforma Raízes do Futuro</b> · vencedor do Youth Challenge Blockchain (UNICEF Brasil)
+              <b>Plataforma Raízes do Futuro</b> · vencedor do Youth Challenge Blockchain (UNICEF Brasil) e do imaGen Ventures Global Challenge
               <br />
               Cofre multisig real na Solana devnet · jornada do app simulada
             </p>

@@ -49,6 +49,10 @@ export const RECONHECIMENTO = [
     },
   },
   {
+    destaque: { pt: 'Vencedor', en: 'Winner' },
+    texto: { pt: 'imaGen Ventures Global Challenge', en: 'imaGen Ventures Global Challenge' },
+  },
+  {
     destaque: { pt: 'CNN', en: 'CNN' },
     texto: {
       pt: 'A CNN procurou a equipe para contar a história do projeto.',
