@@ -176,7 +176,7 @@ function Onboarding({ familia, onDone }) {
 
       {!pronto && missao === 0 && (
         <div className="card">
-          <Mascote fala={`Oi, ${familia.resp.split(' ')[0]}! Eu sou o Tuca, caranguejo de Boipeba. Vou te ajudar a criar a conta da sua família, leva 2 minutinhos. Primeiro: escolha onde o seu dinheiro vai ficar guardado.`} />
+          <Mascote fala={`Oi, ${familia.resp.split(' ')[0]}! Eu sou o Tuca, caranguejo do mangue. Vou te ajudar a criar a conta da sua família, leva 2 minutinhos. Primeiro: escolha onde o seu dinheiro vai ficar guardado.`} />
           <button className={'btn-conexao' + (provider === PROVIDER_CARTEIRA ? ' sel' : '')} onClick={() => setProvider(PROVIDER_CARTEIRA)}>
             <span className="ic-conexao" aria-hidden="true"><Icon name="copo" /></span>
             <span><b>Conectar com {PROVIDER_CARTEIRA}</b> <span className="tag ok">recomendado</span><br />
@@ -302,7 +302,7 @@ function Saque({ familia, onFechar }) {
       `Para: ${familia.resp}`,
       `Quando: ${new Date().toLocaleString('pt-BR')}`,
       'Taxa: R$ 0,00 (sem custo para a família)',
-      'Piloto de Boipeba, BA · Raízes do Futuro',
+      'Piloto · Raízes do Futuro',
     ].join('\n');
     try {
       if (navigator.share) {

@@ -9,7 +9,7 @@ const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR');
  * "Para onde vai cada real": o controle deslizante vai de R$ 1.000 a
  * R$ 60.000 e aplica a divisão 60/25/15 do contrato, contando quantos bônus
  * de R$ 30 a fatia da infância paga e quantos meses isso cobre para as 60
- * crianças de Boipeba. É aritmética das regras, não projeção de receita.
+ * crianças da primeira fase. É aritmética das regras, não projeção de receita.
  */
 export function Simulador() {
   const [v, setV] = useState(S.inicial);

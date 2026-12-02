@@ -46,29 +46,29 @@ export const LIMITES = [
 export const POIS = [
   {
     id: 'coleta', g: ['ciclo'], n: '01', ll: L0.cueira, zoom: 16.5,
-    et: '01 · Coleta', title: 'Mutirão nas praias', local: 'Praia da Cueira e Tassimirim',
+    et: '01 · Coleta', title: 'Mutirão nas praias', local: 'Praias do território',
     text: 'Moradores e turistas separam o reciclável. Coletores parceiros percorrem as praias recolhendo PET, alumínio e vidro que chegam com a maré e com o turismo.',
     num: ['12 t', 'de resíduo: meta da primeira fase'], tags: ['PET', 'Alumínio', 'Vidro'],
   },
   {
     id: 'pesagem', g: ['ciclo'], n: '02', ll: L0.pesagem, zoom: 17,
-    et: '02 · Validação', title: 'Pesagem e prova com IA', local: 'Ponto de coleta · Velha Boipeba',
+    et: '02 · Validação', title: 'Pesagem e prova com IA', local: 'Ponto de coleta',
     text: 'O material é pesado no ponto de coleta. O app de campo funciona offline, registra peso e foto, e um modelo de visão computacional sinaliza o que precisa de conferência antes de a verificação ambiental emitir o Relatório de Circularidade.',
     num: ['4', 'detectores revisam cada coleta antes da validação'], tags: ['App offline', 'Visão computacional', 'Verificação'],
     extra: 'detectores',
   },
   {
     id: 'viva', g: ['ciclo', 'comunidade'], n: '03', ll: L0.viva, zoom: 17, left: true,
-    et: '03 · Território', title: 'Equipe de território', local: 'Velha Boipeba',
-    text: 'A equipe do Raízes em Boipeba. Vai mobilizar famílias e recicladores e validar presencialmente as comprovações de saúde e educação das crianças. Vai ser a primeira das três assinaturas do cofre.',
+    et: '03 · Território', title: 'Equipe de território', local: 'Na vila',
+    text: 'A equipe do Raízes no território. Vai mobilizar famílias e recicladores e validar presencialmente as comprovações de saúde e educação das crianças. Vai ser a primeira das três assinaturas do cofre.',
     num: ['30+', 'famílias: meta da primeira fase'], tags: ['Assinatura 1', 'Mobilização'],
   },
   {
     id: 'feira', g: ['ciclo', 'comunidade'], n: '04', ll: L0.feira, zoom: 17, left: true,
-    et: '04 · Circularidade e receita', title: 'Feira da comunidade', local: 'Moreré',
-    foto: 'vilaAerea', cap: 'Vila à beira-mar · Boipeba',
-    alt: 'Vista aérea de uma vila de Boipeba, com casas de telhado de barro entre a mata e o mar.',
-    text: 'O material vira produto nas mãos de recicladores e famílias adultas parceiras, cada peça com QR code de rastreio. O Relatório de Circularidade é vendido a turistas e empresas que investem na ilha.',
+    et: '04 · Circularidade e receita', title: 'Feira da comunidade', local: 'Vila de pescadores',
+    foto: 'vilaAerea', cap: 'Vila à beira-mar',
+    alt: 'Vista aérea de uma vila à beira-mar, com casas de telhado de barro entre a mata e o mar.',
+    text: 'O material vira produto nas mãos de recicladores e famílias adultas parceiras, cada peça com QR code de rastreio. O Relatório de Circularidade é vendido a turistas e empresas que investem no território.',
     num: ['2', 'fontes de receita: turismo e empresas'], tags: ['QR de rastreio', 'Turismo', 'Empresas'],
   },
   {
@@ -80,19 +80,11 @@ export const POIS = [
   },
   {
     id: 'escola', g: ['ciclo', 'comunidade'], n: '06', ll: L0.escola, zoom: 17,
-    et: '06 · Destino final', title: 'Fundo Infância', local: 'Escolas e unidades de saúde da ilha',
+    et: '06 · Destino final', title: 'Fundo Infância', local: 'Escolas e unidades de saúde do território',
     text: 'O contrato vai liberar R$ 30 por criança, por mês, quando vacinação, matrícula e frequência escolar estão comprovadas. A renda do trabalho é incondicional; o bônus é adicional.',
     num: ['60', 'crianças: meta da primeira fase. Abaixo, um exemplo de mês'], tags: ['R$ 30 por criança', 'Vacinação', 'Matrícula', 'Frequência'],
     extra: 'criancas',
   },
-  /* praias */
-  { id: 'p-boca', g: ['praias'], beach: 1, ll: L0.boca, zoom: 16, et: 'Praia', title: 'Boca da Barra', local: 'Velha Boipeba', left: true, text: 'Na ponta da vila, onde o Rio do Inferno encontra o mar. É a porta de entrada de quem chega de barco à ilha.', tags: ['Vila', 'Rio do Inferno'] },
-  { id: 'p-tass', g: ['praias'], beach: 1, ll: L0.tass, zoom: 16, et: 'Praia', title: 'Tassimirim', local: 'Costa leste', text: 'Faixa extensa e calma de areia, cercada de coqueiros, a uma caminhada da vila.', tags: ['Coqueiral', 'Mar calmo'] },
-  { id: 'p-cueira', g: ['praias'], beach: 1, ll: [-13.5935, -38.9127], zoom: 16, et: 'Praia', title: 'Cueira', local: 'Costa leste', text: 'Areia larga e coqueiral, conhecida pelas barracas de frutos do mar à beira da praia.', tags: ['Coqueiral', 'Frutos do mar'] },
-  { id: 'p-morere', g: ['praias'], beach: 1, ll: [-13.611, -38.9064], zoom: 16, et: 'Praia', title: 'Moreré', local: 'Vila de pescadores', text: 'Pequena vila de pescadores com piscinas naturais que surgem na maré baixa.', tags: ['Piscinas naturais', 'Pesca'] },
-  { id: 'p-bainema', g: ['praias'], beach: 1, ll: L0.bainema, zoom: 16, et: 'Praia', title: 'Bainema', local: 'Costa leste', text: 'Uma das praias mais isoladas da ilha, com recifes e coqueiral contínuo.', tags: ['Isolada', 'Recifes'] },
-  { id: 'p-cast', g: ['praias'], beach: 1, ll: L0.castelhanos, zoom: 15.5, et: 'Praia', title: 'Ponta dos Castelhanos', local: 'Extremo sul', text: 'Mar aberto e recifes no sul da ilha. O nome remete a um antigo naufrágio espanhol.', tags: ['Recifes', 'Mar aberto'] },
-  { id: 'p-cova', g: ['praias'], beach: 1, ll: [-13.666, -38.95], zoom: 15.5, et: 'Comunidade', title: 'Cova da Onça', local: 'São Sebastião', left: true, text: 'Comunidade do sul da ilha, voltada para o canal e o manguezal.', tags: ['Canal', 'Manguezal'] },
 ];
 
 /** As seis etapas do ciclo, na ordem do percurso guiado. */

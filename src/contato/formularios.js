@@ -50,7 +50,7 @@ export const FORMS = {
     f: [
       { id: 'perfil', l: 'Você investe como', type: 'pills', o: ['Pessoa física', 'Fundo ou empresa', 'Fundação ou instituto', 'Programa ou edital'] },
       { id: 'faixa', l: 'Faixa que você considera', type: 'pills', o: ['Até R$ 10 mil', 'R$ 10 a 50 mil', 'R$ 50 a 200 mil', 'Acima de R$ 200 mil', 'Ainda não sei'] },
-      { id: 'interesse', l: 'O que mais te interessa', type: 'select', o: ['Ampliar a operação em Boipeba', 'Levar o modelo a outros territórios', 'Tecnologia e rastreabilidade', 'Impacto na infância'] },
+      { id: 'interesse', l: 'O que mais te interessa', type: 'select', o: ['Ampliar a operação no primeiro território', 'Levar o modelo a outros territórios', 'Tecnologia e rastreabilidade', 'Impacto na infância'] },
       { id: 'prazo', l: 'Quando pensa em decidir', type: 'select', o: ['Este mês', 'Nos próximos 3 meses', 'Este ano', 'Só estou conhecendo'] },
     ],
   },
@@ -76,10 +76,10 @@ export const FORMS = {
   },
   imprensa: {
     t: 'Sobre a pauta',
-    s: 'Podemos organizar entrevista com a equipe e visita guiada à ilha.',
+    s: 'Podemos organizar entrevista com a equipe e visita guiada ao território.',
     f: [
       { id: 'veiculo', l: 'Veículo', type: 'text', ph: 'Ex.: nome do jornal, canal ou podcast' },
-      { id: 'formato', l: 'Formato', type: 'pills', o: ['Entrevista', 'Reportagem na ilha', 'Artigo', 'Podcast ou vídeo'] },
+      { id: 'formato', l: 'Formato', type: 'pills', o: ['Entrevista', 'Reportagem no território', 'Artigo', 'Podcast ou vídeo'] },
       { id: 'data', l: 'Prazo da pauta', type: 'date' },
       { id: 'foco', l: 'Enfoque', type: 'select', o: ['Proteção da infância', 'Blockchain e IA', 'Meio ambiente e resíduos', 'Juventude e o prêmio UNICEF'] },
     ],

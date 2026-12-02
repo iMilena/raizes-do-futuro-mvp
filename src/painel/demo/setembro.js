@@ -76,7 +76,7 @@ export const TRILHAS = [
     rotulo: 'R$ 30 · bônus de setembro',
     contexto: 'Bônus de setembro · 1 criança · família Maria de Lourdes',
     etapas: [
-      ['Coleta registrada na praia', '14/09 · 08:12 · Praia da Cueira', 'Coletora C-017 entregou 18,6 kg de PET. O app registrou peso, local e foto mesmo sem internet.', ['Foto', '9f3a…c21e', 'hash calculado no aparelho, a imagem não sai dele']],
+      ['Coleta registrada na praia', '14/09 · 08:12 · Praia Norte', 'Coletora C-017 entregou 18,6 kg de PET. O app registrou peso, local e foto mesmo sem internet.', ['Foto', '9f3a…c21e', 'hash calculado no aparelho, a imagem não sai dele']],
       ['Conferência da IA', '14/09 · 08:13', 'Os quatro detectores rodaram sem alerta: pilha, sequência, foto reaproveitada e peso. Confiança do modelo 0,94, acima do limiar de 0,75.', ['Parecer', 'IA-2026-0914-031', 'nenhuma sinalização']],
       ['Verificação ambiental', '15/09', 'A verificação ambiental confirmou origem e volume e incluiu a coleta no Relatório de Circularidade.', ['Lote', '7bE4…41aC', 'só a raiz de Merkle e os totais vão para a cadeia']],
       ['Venda do relatório', '17/09 · Empresas (ESG)', 'Uma empresa parceira comprou o Relatório de Circularidade de setembro por R$ 2.500.', ['Venda', 'MK-0917-004', 'registrada no Mercado']],
@@ -102,9 +102,9 @@ export const TRILHAS = [
     id: 'peca',
     valor: 'R$ 80,00',
     rotulo: 'R$ 80 · luminária de vidro',
-    contexto: 'Luminária de vidro reaproveitado · vendida na feira de Moreré',
+    contexto: 'Luminária de vidro reaproveitado · vendida na feira da comunidade',
     etapas: [
-      ['Vidro recolhido e validado', '05/09 · Moreré', 'O vidro da peça saiu de coletas validadas na praia de Moreré.', ['Lote', '4cA1…9e0B', 'origem do material']],
+      ['Vidro recolhido e validado', '05/09 · Praia Sul', 'O vidro da peça saiu de coletas validadas na Praia Sul.', ['Lote', '4cA1…9e0B', 'origem do material']],
       ['Peça feita por família adulta parceira', '09/09', 'A luminária foi feita na oficina da comunidade e ganhou um QR code de rastreio.', ['QR', 'PC-0912-014', 'rastreio público da peça']],
       ['Venda na feira', '12/09 · Turismo', 'Uma turista comprou a peça na feira da comunidade por R$ 80.', ['Venda', 'MK-0912-021', 'registrada no Mercado']],
       ['Divisão automática no contrato', '12/09', 'R$ 48 renda, R$ 20 Fundo Infância, R$ 12 operação.', ['Transação', '2mTd…Wk07', 'Solana devnet'], 'RECEITA'],

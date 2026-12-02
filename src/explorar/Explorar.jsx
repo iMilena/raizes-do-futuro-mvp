@@ -23,7 +23,6 @@ import './explorar.css';
 const PASSO_DO_PERCURSO = 8500;
 const FILTROS = [
   ['ciclo', 'O ciclo'],
-  ['praias', 'Praias'],
   ['comunidade', 'Comunidade'],
 ];
 const ESTATISTICAS = [
@@ -179,7 +178,7 @@ export function Explorar() {
   }, [abrir, pararPercurso, reduzir]);
 
   useEffect(() => {
-    document.title = 'Boipeba · Raízes do Futuro';
+    document.title = 'Explorar · Raízes do Futuro';
     const html = document.documentElement;
     const antes = { bg: html.style.background, ov: html.style.overflow };
     html.style.background = '#0a2720';
@@ -292,12 +291,12 @@ export function Explorar() {
           </svg>
           <img src={logoRaizesUrl} alt="" />
         </div>
-        <div className="ld-t caps">Sobrevoando Boipeba</div>
+        <div className="ld-t caps">Sobrevoando o território</div>
       </div>
 
       <div className="world" ref={mundo}>
         <div className="kb">
-          <div className="map" ref={mapaEl} role="region" aria-label="Mapa de satélite da Ilha de Boipeba" />
+          <div className="map" ref={mapaEl} role="region" aria-label="Mapa de satélite do território" />
         </div>
         <div className="vignette" />
         <canvas className="clouds" ref={nuvensEl} aria-hidden="true" />
@@ -319,7 +318,7 @@ export function Explorar() {
         <a className="logo" href="#/explorar" onClick={voltarCapa} aria-label="Voltar ao início">
           <img src={logoRaizesUrl} alt="" />
           <b>Raízes do Futuro</b>
-          <small>Boipeba · Bahia</small>
+          <small>Do resíduo à infância</small>
         </a>
         <div className="h-right">
           <a className="h-link" href={URL_SITE}>
@@ -349,16 +348,16 @@ export function Explorar() {
           Vencedor <b>Youth Challenge Blockchain</b> · UNICEF Brasil
         </div>
         <div className="pre fade-up" style={{ animationDelay: '.7s' }}>
-          No coração da ilha de
+          Explore o ciclo do
         </div>
-        <h1 aria-label="Boipeba">
+        <h1 aria-label="Raízes">
           {carregado
-            ? [...'BOIPEBA'].map((c, i) => (
+            ? [...'RAÍZES'].map((c, i) => (
                 <span key={i} aria-hidden="true" style={{ animationDelay: `${0.9 + i * 0.08}s` }}>
                   {c}
                 </span>
               ))
-            : <span className="espera" aria-hidden="true">BOIPEBA</span>}
+            : <span className="espera" aria-hidden="true">RAÍZES</span>}
         </h1>
         <p className="sub fade-up" style={{ animationDelay: '1.7s' }}>
           Onde o resíduo das praias vira futuro para as crianças.
@@ -378,9 +377,9 @@ export function Explorar() {
       <div className="ui-camada" aria-hidden={!entrou} inert={entrou ? undefined : ''}>
         <div className="place-chip ui">
           <div className="caps" style={{ color: 'var(--dawn)' }}>
-            Em implantação · Cairu, Bahia
+            Em implantação
           </div>
-          <h2>Ilha de Boipeba</h2>
+          <h2>O território</h2>
           <p>Arraste para sobrevoar. Chegue perto das praias para ver como o ciclo vai funcionar.</p>
         </div>
         <div className="stats ui" aria-label="Metas da primeira fase">
@@ -421,7 +420,7 @@ export function Explorar() {
           </button>
           <button
             type="button"
-            aria-label="Visão geral da ilha"
+            aria-label="Visão geral do território"
             onClick={() => {
               pararPercurso();
               fechar();

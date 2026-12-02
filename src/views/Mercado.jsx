@@ -35,12 +35,12 @@ function Rastreio({ produto, state, onFechar }) {
   const passos = [
     ['Material recuperado', coleta
       ? `${coleta.kg} kg de ${coleta.material} · ${coleta.local} · ${coleta.data}${coleta.geo ? ` · ${coleta.geo.lat}, ${coleta.geo.lng}` : ''}`
-      : 'coleta comunitária em Boipeba'],
+      : 'coleta comunitária no território'],
     ['Verificação ambiental', coleta?.signature
       ? `assinatura ${trunc(coleta.signature, 8, 8)}`
       : 'evidência verificada pela metodologia'],
     ['Relatório de Circularidade', rel ? `${rel.periodo} · ${rel.kg} kg consolidados` : 'em consolidação'],
-    ['Feito por artesãs da ilha', 'renda direta e incondicional para quem produz (60%)'],
+    ['Feito por artesãs da comunidade', 'renda direta e incondicional para quem produz (60%)'],
     ['Sua compra protege a infância', `${fmt(fundo)} desta peça vão direto ao Fundo Infância (cofre 2-de-3)`],
   ];
 
@@ -223,7 +223,7 @@ export default function Mercado() {
             acessorio={<Pill tom="wait">{PRODUTOS.length} peças</Pill>}
           />
           <CardNota>
-            Peças feitas com material recuperado na ilha. Cada compra alimenta o ciclo.
+            Peças feitas com material recuperado no território. Cada compra alimenta o ciclo.
           </CardNota>
           <div style={{ marginTop: 8 }}>
             {PRODUTOS.map(p => (
@@ -240,7 +240,7 @@ export default function Mercado() {
                 <div>
                   <div className="pn-prod-nome">{p.nome}</div>
                   <div className="pn-prod-meta">
-                    {p.material} recuperado da ilha ·{' '}
+                    {p.material} recuperado no território ·{' '}
                     <button type="button" className="pn-link" onClick={() => setRastreio(p)}>
                       rastrear origem
                     </button>

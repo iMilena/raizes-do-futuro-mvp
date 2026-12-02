@@ -57,7 +57,7 @@ export const FINALIDADES_PADRAO = [
 ];
 export const TEXTO_TERMO = [
   'Autorizo a equipe do Raízes do Futuro a registrar, no sistema, os dados',
-  'necessários para participar do piloto de Boipeba: as coletas realizadas pela',
+  'necessários para participar do piloto: as coletas realizadas pela',
   'minha família, a comprovação das condições de saúde e educação das crianças e',
   'a conta para receber o bônus.',
   '',
@@ -450,9 +450,9 @@ function seed() {
     slot: 4021,
     transacoes: [],
     coletas: [
-      { id: 1, coletor: 'Seu Antônio', material: 'Plástico PET', kg: 45, local: 'Praia de Cueira', data: '2026-07-10', status: 'validada', signature: solSig('coleta-1'), familiaId: 3 },
-      { id: 2, coletor: 'Dona Nilza', material: 'Vidro', kg: 60, local: 'Velha Boipeba', data: '2026-07-14', status: 'validada', signature: solSig('coleta-2'), familiaId: 1 },
-      { id: 3, coletor: 'Grupo Jovem Moreré', material: 'Plástico misto', kg: 38, local: 'Praia de Moreré', data: '2026-07-22', status: 'pendente', signature: null },
+      { id: 1, coletor: 'Seu Antônio', material: 'Plástico PET', kg: 45, local: 'Praia Norte', data: '2026-07-10', status: 'validada', signature: solSig('coleta-1'), familiaId: 3 },
+      { id: 2, coletor: 'Dona Nilza', material: 'Vidro', kg: 60, local: 'Vila Centro', data: '2026-07-14', status: 'validada', signature: solSig('coleta-2'), familiaId: 1 },
+      { id: 3, coletor: 'Grupo Jovem da Praia Sul', material: 'Plástico misto', kg: 38, local: 'Praia Sul', data: '2026-07-22', status: 'pendente', signature: null },
     ],
     relatorios: [
       { id: 1, periodo: 'Julho 2026, quinzena 1', kg: 105, acoes: 2, signature: solSig('rel-1'), data: '2026-07-15' },
@@ -504,8 +504,8 @@ function seed() {
   pushTx(state, 'GÊNESE', `Cofre multisig do Fundo Infância implantado na ${REDE}, limiar 2 de 3 (equipe de território, verificação ambiental, Representante Comunitário)`, 0);
   pushTx(state, 'CARTEIRA', `Carteira Decaf (${REDE}) conectada para família de Maria de Lourdes, sem dados pessoais on-chain`, 0);
   pushTx(state, 'CARTEIRA', `Carteira Decaf (${REDE}) conectada para família de José Raimundo, sem dados pessoais on-chain`, 0);
-  pushTx(state, 'VALIDAÇÃO', 'Coleta validada: 45 kg de Plástico PET, Praia de Cueira', 0);
-  pushTx(state, 'VALIDAÇÃO', 'Coleta validada: 60 kg de Vidro, Velha Boipeba', 0);
+  pushTx(state, 'VALIDAÇÃO', 'Coleta validada: 45 kg de Plástico PET, Praia Norte', 0);
+  pushTx(state, 'VALIDAÇÃO', 'Coleta validada: 60 kg de Vidro, Vila Centro', 0);
   pushTx(state, 'CIRCULARIDADE', 'Relatório de Circularidade emitido: 105 kg validados (Julho 2026, quinzena 1)', 0);
   for (const v of state.vendas) aplicarSplit(state, v);
 

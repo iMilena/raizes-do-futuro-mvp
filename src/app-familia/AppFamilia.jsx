@@ -442,12 +442,12 @@ export function AppFamilia() {
                 <Foto imagem={logoRaizes} alt="" sizes="32px" />
                 Raízes do Futuro
               </a>
-              <p>Do impacto ambiental à proteção da infância. Boipeba, Cairu, Bahia.</p>
+              <p>Do impacto ambiental à proteção da infância.</p>
             </div>
             <div>
               <h2 className="h5">Navegação</h2>
               <ul>
-                <li><a href={URL_EXPLORAR}>Explorar a ilha</a></li>
+                <li><a href={URL_EXPLORAR}>Explorar o território</a></li>
                 <li><a href={URL_SITE}>Saiba mais</a></li>
                 <li><a href="#/app" aria-current="page">App da família</a></li>
               </ul>
@@ -469,7 +469,7 @@ export function AppFamilia() {
             </div>
           </div>
           <div className="fbot">
-            <span>Raízes do Futuro · Boipeba, Bahia</span>
+            <span>Raízes do Futuro</span>
             <span>Youth Challenge Blockchain · UNICEF Brasil</span>
           </div>
         </div>

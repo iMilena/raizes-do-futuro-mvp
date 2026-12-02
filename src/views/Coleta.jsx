@@ -121,7 +121,7 @@ export default function Coleta() {
                 className="pn-inp"
                 value={form.local}
                 onChange={e => setForm({ ...form, local: e.target.value })}
-                placeholder="Ex.: Praia de Cueira"
+                placeholder="Ex.: Praia Norte"
               />
             </Campo>
 

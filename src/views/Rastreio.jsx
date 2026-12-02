@@ -45,7 +45,7 @@ export default function Rastreio({ codigo }) {
         <div className="rastreio-topo">
           <div>
             <div className="fam-marca">🌱 Raízes do Futuro</div>
-            <div className="fam-sub">{t('Rastreio de produto')} · Boipeba, {t('Bahia, Brasil')}</div>
+            <div className="fam-sub">{t('Rastreio de produto')} · {t('Brasil')}</div>
           </div>
           <SeletorIdioma />
         </div>
@@ -79,7 +79,7 @@ export default function Rastreio({ codigo }) {
       <div className="rastreio-topo">
         <div>
           <div className="fam-marca">🌱 Raízes do Futuro</div>
-          <div className="fam-sub">{t('A história desta peça')} · Boipeba, {t('Bahia, Brasil')}</div>
+          <div className="fam-sub">{t('A história desta peça')} · {t('Brasil')}</div>
         </div>
         <SeletorIdioma />
       </div>
@@ -104,7 +104,7 @@ export default function Rastreio({ codigo }) {
               )}
             </Etapa>
           )) : (
-            <Etapa icone="🧹" titulo={t('Recolhido na ilha de Boipeba')}>
+            <Etapa icone="🧹" titulo={t('Recolhido no território')}>
               <div className="mini">{t('material do estoque já verificado')}</div>
             </Etapa>
           )}
@@ -147,7 +147,7 @@ export default function Rastreio({ codigo }) {
                 <i style={{ width: SPLIT.fundo * 100 + '%', background: 'var(--verde)' }} />
               </div>
               <div className="divisao-linha">
-                <span>{t('Operação na ilha')}</span>
+                <span>{t('Operação no território')}</span>
                 <b>{fmt(paraOperacao)}</b>
                 <i style={{ width: SPLIT.operacao * 100 + '%', background: '#f2c14e' }} />
               </div>

@@ -50,10 +50,10 @@ export const hero = {
   subtitulo:
     'O lixo que as famílias recolherem das praias vai virar renda para elas e um bônus para os filhos, quando vacina, matrícula e escola estiverem em dia. Cada quilo vai ter prova, e cada real vai ser dividido por contrato.',
   aviso: emPiloto()
-    ? 'O piloto está em andamento em Boipeba. Os números medidos aparecem ao lado das metas, que continuam marcadas como metas.'
-    : 'O projeto está em implantação em Boipeba. A coleta, os pagamentos e os bônus ainda não começaram.',
+    ? 'O piloto está em andamento. Os números medidos aparecem ao lado das metas, que continuam marcadas como metas.'
+    : 'O projeto está em implantação. A coleta, os pagamentos e os bônus ainda não começaram.',
   primario: { rotulo: 'Investir no projeto', href: contatoCom('investimento') },
-  secundario: { rotulo: 'Explorar a ilha e o ciclo', href: URL_EXPLORAR },
+  secundario: { rotulo: 'Explorar o território e o ciclo', href: URL_EXPLORAR },
   rotuloMarcadores: 'Meta da primeira fase',
   marcadores: [
     { valor: '30+', rotulo: 'famílias' },
@@ -72,7 +72,7 @@ export const manifesto = {
   eyebrow: 'O projeto',
   /* A frase acende palavra por palavra conforme a rolagem. `destaque` é o
      trecho em itálico menta. */
-  antes: 'Em Boipeba, o trabalho de quem limpa e recicla o território pode financiar diretamente',
+  antes: 'Em cada território, o trabalho de quem limpa e recicla pode financiar diretamente',
   destaque: 'a saúde e a educação das crianças',
   depois: 'da comunidade.',
   lateral:
@@ -83,7 +83,7 @@ export const manifesto = {
 export const impacto = {
   eyebrow: 'Metas da primeira fase',
   titulo: ['Onde o ciclo ', 'quer chegar primeiro.'],
-  lede: 'O Raízes do Futuro está em implantação em Boipeba. A coleta, a divisão da receita e os bônus ainda não começaram. Estas são as metas da primeira fase.',
+  lede: 'O Raízes do Futuro está em implantação. A coleta, a divisão da receita e os bônus ainda não começaram. Estas são as metas da primeira fase.',
   numeros: [
     { valor: 12, unidade: 't', rotulo: 'Toneladas de resíduo a coletar e validar' },
     { valor: 30, rotulo: 'Famílias que o projeto quer alcançar' },
@@ -109,14 +109,14 @@ export const parceiros = {
   eyebrow: 'Quem vai operar o ciclo',
   titulo: ['Três assinaturas, e ', 'nenhuma manda sozinha.'],
   lede: 'A governança não é promessa de slide: ela vai estar escrita no contrato que libera o dinheiro.',
-  legendaFoto: 'Vila à beira-mar · Boipeba',
+  legendaFoto: 'Vila à beira-mar',
   itens: [
     {
       n: '1',
       etiqueta: 'Território · Assinatura 1',
       nome: 'Equipe de território',
       texto:
-        'A equipe do Raízes em Boipeba. Vai mobilizar famílias e recicladores e validar presencialmente as comprovações de saúde e educação das crianças.',
+        'A equipe do Raízes no território. Vai mobilizar famílias e recicladores e validar presencialmente as comprovações de saúde e educação das crianças.',
     },
     {
       n: '2',
@@ -130,7 +130,7 @@ export const parceiros = {
       etiqueta: 'Comunidade · Assinatura 3',
       nome: 'Representante comunitário',
       texto:
-        'A ilha vai ter assento no cofre. Nenhuma liberação do Fundo Infância vai acontecer sem que a comunidade possa assinar.',
+        'A comunidade vai ter assento no cofre. Nenhuma liberação do Fundo Infância vai acontecer sem que a comunidade possa assinar.',
     },
   ],
 };
@@ -147,14 +147,14 @@ export const ciclo = {
       rotulo: 'Resíduo',
       titulo: 'Resíduo',
       texto:
-        'Moradores e turistas separam material reciclável. Moradores participam de ações de coleta pela ilha.',
+        'Moradores e turistas separam material reciclável. Moradores participam de ações de coleta no território.',
       tags: ['PET', 'Alumínio', 'Vidro'],
     },
     {
       indice: '02 · Território',
       rotulo: 'Coleta',
       titulo: 'Coleta',
-      texto: 'Catadores e pontos de coleta parceiros recolhem e pesam o material recolhido na ilha.',
+      texto: 'Catadores e pontos de coleta parceiros recolhem e pesam o material recolhido no território.',
       tags: ['Pesagem', 'Ponto parceiro'],
     },
     {
@@ -180,7 +180,7 @@ export const ciclo = {
       rotulo: 'Receita',
       titulo: 'Duas fontes de receita',
       texto:
-        'O Relatório de Circularidade vira receita, vendido a turistas e empresas que investem nas ações comunitárias da ilha.',
+        'O Relatório de Circularidade vira receita, vendido a turistas e empresas que investem nas ações comunitárias do território.',
       tags: ['Turismo', 'Empresas'],
       arte: 'fontes',
     },
@@ -214,7 +214,7 @@ export const divisao = {
       pct: 60,
       titulo: 'Renda direta',
       texto:
-        'Vai direto, e sem condições, para quem participa do trabalho ambiental da ilha. Vale para todos os coletores, com ou sem crianças em casa.',
+        'Vai direto, e sem condições, para quem participa do trabalho ambiental do território. Vale para todos os coletores, com ou sem crianças em casa.',
     },
     {
       chave: 'b',
@@ -249,7 +249,7 @@ export const cofre = {
      com 2 de 3, e ver a terceira assinatura em aberto é o que mostra que ela
      não é enfeite. */
   assinaturas: [
-    { id: 'viva', rotulo: 'Equipe de território', sub: 'presença em Boipeba', inicial: true },
+    { id: 'viva', rotulo: 'Equipe de território', sub: 'presença no território', inicial: true },
     { id: 'detrash', rotulo: 'Verificação ambiental', sub: 'validação da coleta', inicial: true },
     { id: 'comunidade', rotulo: 'Representante comunitário', sub: 'voz da comunidade', inicial: false },
   ],
@@ -275,7 +275,7 @@ export const simulador = {
   ],
   criancas: 60,
   bonus: 30,
-  cobertura: (m) => `bônus de R$ 30 por criança, ou as 60 crianças de Boipeba cobertas por ${m} ${m === 1 ? 'mês' : 'meses'}.`,
+  cobertura: (m) => `bônus de R$ 30 por criança, ou as 60 crianças da primeira fase cobertas por ${m} ${m === 1 ? 'mês' : 'meses'}.`,
   semCobertura: 'bônus de R$ 30 por criança neste mês.',
   nota: 'Simulação com as regras previstas no contrato: divisão 60/25/15 e bônus de R$ 30 por criança/mês. Não é projeção de receita, é a aritmética de para onde o dinheiro vai quando entra.',
 };
@@ -300,7 +300,7 @@ export const pontas = {
       etiqueta: 'PONTA 03',
       titulo: 'Renda Direta',
       texto:
-        '60% de toda receita gerada pelas coletas validadas vai direto, e sem condições, para quem faz o trabalho ambiental da ilha.',
+        '60% de toda receita gerada pelas coletas validadas vai direto, e sem condições, para quem faz o trabalho ambiental do território.',
     },
   ],
 };
@@ -317,12 +317,12 @@ export const pilares = {
     {
       titulo: 'Famílias Fortes',
       texto:
-        '60% de toda receita gerada pelas coletas validadas vai direto, e sem condições, para quem participa do trabalho ambiental da ilha.',
+        '60% de toda receita gerada pelas coletas validadas vai direto, e sem condições, para quem participa do trabalho ambiental do território.',
     },
     {
       titulo: 'Territórios Saudáveis',
       texto:
-        'Fortalecer a gestão comunitária de resíduos e as ações de preservação ambiental em Boipeba, com a ilha no centro da decisão.',
+        'Fortalecer a gestão comunitária de resíduos e as ações de preservação ambiental, com a comunidade no centro da decisão.',
     },
     {
       titulo: 'Confiança Digital',
@@ -335,7 +335,7 @@ export const pilares = {
 export const feira = {
   citacao:
     'Cada peça vai carregar um QR code que mostra de onde veio o material e para onde foi o dinheiro da venda.',
-  legenda: 'Vila à beira-mar · Boipeba',
+  legenda: 'Vila à beira-mar',
 };
 
 export const faq = {
@@ -344,18 +344,18 @@ export const faq = {
   itens: [
     {
       q: 'O que é o Raízes do Futuro?',
-      a: 'Uma solução que conecta economia circular, renda familiar e proteção da infância em Boipeba (Bahia), usando blockchain e dinheiro programável. O projeto é o vencedor do Youth Challenge Blockchain, iniciativa do UNICEF Brasil que busca soluções inovadoras de tecnologia para a proteção de crianças e adolescentes, e está em implantação em Boipeba.',
+      a: 'Uma solução que conecta economia circular, renda familiar e proteção da infância em comunidades de todo o Brasil, usando blockchain e dinheiro programável. O projeto é o vencedor do Youth Challenge Blockchain, iniciativa do UNICEF Brasil que busca soluções inovadoras de tecnologia para a proteção de crianças e adolescentes, e está em implantação.',
     },
     {
       q: 'O projeto já começou?',
-      a: 'Ainda não. O Raízes do Futuro está em implantação em Boipeba. A coleta, os pagamentos e os bônus ainda não começaram. Os números deste site são metas da primeira fase, e o painel e o app da família são demonstrações com dados de exemplo.',
+      a: 'Ainda não. O Raízes do Futuro está em implantação. A coleta, os pagamentos e os bônus ainda não começaram. Os números deste site são metas da primeira fase, e o painel e o app da família são demonstrações com dados de exemplo.',
     },
     {
       q: 'Por que blockchain é essencial para o projeto?',
       a: 'A blockchain não é usada só para registrar dados: ela executa as regras do projeto. A cada venda, a receita é dividida automaticamente por código (60% renda direta, 25% Fundo Infância, 15% operação), e a liberação de qualquer bônus exige 2 de 3 assinaturas em um cofre multisig, garantindo que ninguém controle o dinheiro sozinho.',
     },
     {
-      q: 'Quem atende as famílias em Boipeba?',
+      q: 'Quem atende as famílias no território?',
       a: 'A equipe de território do Raízes do Futuro. Quando o ciclo começar, vai mobilizar famílias e recicladores, validar presencialmente as comprovações de saúde e educação das crianças e ser um dos três signatários que autorizam cada liberação do cofre multisig do Fundo Infância.',
     },
     {
@@ -376,7 +376,7 @@ export const faq = {
     },
     {
       q: 'Onde posso comprar os produtos feitos com material reciclado?',
-      a: 'O canal preferido pela nossa pesquisa com turistas foi a feira da própria comunidade em Boipeba: é lá que a compra se conecta diretamente com quem participa da coleta. Cada produto vai carregar um QR code que mostra de onde veio o material e para onde foi o dinheiro da venda.',
+      a: 'O canal preferido pela nossa pesquisa com turistas foi a feira da própria comunidade: é lá que a compra se conecta diretamente com quem participa da coleta. Cada produto vai carregar um QR code que mostra de onde veio o material e para onde foi o dinheiro da venda.',
     },
   ],
 };
@@ -384,13 +384,13 @@ export const faq = {
 export const proximoPasso = {
   eyebrow: 'O próximo passo',
   titulo: ['O ciclo está desenhado. ', 'Agora é começar.'],
-  lede: 'A tecnologia foi construída e o território já está mapeado em Boipeba. O que falta para começar é financiamento e quem compre o Relatório de Circularidade.',
+  lede: 'A tecnologia foi construída e o primeiro território já está mapeado. O que falta para começar é financiamento e quem compre o Relatório de Circularidade.',
   frentes: [
     {
       n: '01',
       titulo: 'Investimento',
       texto:
-        'Capital para iniciar a coleta e a validação na ilha e trazer as primeiras famílias para dentro do ciclo.',
+        'Capital para iniciar a coleta e a validação no território e trazer as primeiras famílias para dentro do ciclo.',
       acao: 'Quero investir',
       href: contatoCom('investimento'),
     },
@@ -416,7 +416,7 @@ export const fechamento = {
   eyebrow: 'Vamos juntos',
   antes: 'Vamos construir juntos um futuro ',
   destaque: 'mais justo',
-  depois: ' para as crianças de Boipeba.',
+  depois: ' para as crianças de cada comunidade.',
   primario: { rotulo: 'Entrar em contato', href: URL_CONTATO },
   secundario: { rotulo: 'Conhecer os parceiros', href: '#parceiros' },
 };
@@ -430,7 +430,7 @@ export const equipe = {
 };
 
 export const rodape = {
-  tagline: 'Do impacto ambiental à proteção da infância. Boipeba, Cairu, Bahia.',
+  tagline: 'Do impacto ambiental à proteção da infância.',
   colunas: [
     {
       titulo: 'Navegação',
@@ -463,6 +463,6 @@ export const rodape = {
       ],
     },
   ],
-  assinatura: 'Raízes do Futuro · Boipeba, Bahia',
+  assinatura: 'Raízes do Futuro',
   premio: 'Youth Challenge Blockchain · UNICEF Brasil',
 };
