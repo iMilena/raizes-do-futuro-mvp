@@ -346,6 +346,8 @@ export function Explorar() {
         </svg>
         <div className="win caps fade-up" style={{ animationDelay: '.5s' }}>
           Vencedor <b>Youth Challenge Blockchain</b> · UNICEF Brasil
+          <br />
+          <b>imaGen Ventures Global Challenge</b>
         </div>
         <div className="pre fade-up" style={{ animationDelay: '.7s' }}>
           Explore o ciclo do

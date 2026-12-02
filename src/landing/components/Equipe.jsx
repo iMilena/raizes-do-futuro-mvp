@@ -22,7 +22,7 @@ export function Equipe({ idioma = 'pt', eyebrow, titulo, nota, id = 'equipe' }) 
 
         <ul className="premios">
           {RECONHECIMENTO.map((r) => (
-            <Revelar key={r.destaque.en} como="li">
+            <Revelar key={r.texto.en} como="li">
               <b>{r.destaque[idioma]}</b>
               <span>{r.texto[idioma]}</span>
             </Revelar>

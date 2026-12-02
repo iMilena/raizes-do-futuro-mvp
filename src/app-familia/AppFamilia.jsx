@@ -470,7 +470,7 @@ export function AppFamilia() {
           </div>
           <div className="fbot">
             <span>Raízes do Futuro</span>
-            <span>Youth Challenge Blockchain · UNICEF Brasil</span>
+            <span>Youth Challenge Blockchain · UNICEF Brasil · imaGen Ventures Global Challenge</span>
           </div>
         </div>
       </footer>

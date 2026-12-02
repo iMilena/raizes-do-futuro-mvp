@@ -41,7 +41,10 @@ export const nav = {
 };
 
 export const hero = {
-  selo: { destaque: 'Vencedor', texto: 'Youth Challenge Blockchain · UNICEF Brasil' },
+  selos: [
+    { destaque: 'Vencedor', texto: 'Youth Challenge Blockchain · UNICEF Brasil' },
+    { destaque: 'Vencedor', texto: 'imaGen Ventures Global Challenge' },
+  ],
   fase: emPiloto() ? 'Piloto em andamento' : 'Em implantação',
   /* O título diz o mecanismo e o impacto de uma vez: quem lê em poucos
      segundos precisa entender o que o projeto FAZ, não só o que ele deseja. */
@@ -344,7 +347,7 @@ export const faq = {
   itens: [
     {
       q: 'O que é o Raízes do Futuro?',
-      a: 'Uma solução que conecta economia circular, renda familiar e proteção da infância em comunidades de todo o Brasil, usando blockchain e dinheiro programável. O projeto é o vencedor do Youth Challenge Blockchain, iniciativa do UNICEF Brasil que busca soluções inovadoras de tecnologia para a proteção de crianças e adolescentes, e está em implantação.',
+      a: 'Uma solução que conecta economia circular, renda familiar e proteção da infância em comunidades de todo o Brasil, usando blockchain e dinheiro programável. O projeto é o vencedor do Youth Challenge Blockchain, iniciativa do UNICEF Brasil que busca soluções inovadoras de tecnologia para a proteção de crianças e adolescentes, e do imaGen Ventures Global Challenge. Está em implantação.',
     },
     {
       q: 'O projeto já começou?',
@@ -464,5 +467,5 @@ export const rodape = {
     },
   ],
   assinatura: 'Raízes do Futuro',
-  premio: 'Youth Challenge Blockchain · UNICEF Brasil',
+  premio: 'Youth Challenge Blockchain · UNICEF Brasil · imaGen Ventures Global Challenge',
 };
