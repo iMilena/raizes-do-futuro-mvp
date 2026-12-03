@@ -31,6 +31,22 @@ import type { FiltroRevisao, ItemRevisao } from './decisoes.js';
 import { ROTULOS_MATERIAL } from '../campo/material.js';
 import { TelaCabecalho } from '../../painel/ui/TelaCabecalho.jsx';
 import type { RegistroEvidencia } from '../dominio/tipos.js';
+import { baixarEvidencias, enviarRevisao, lerConfigNuvem } from '../nuvem/supabase.js';
+import type { ConfigSupabase } from '../nuvem/supabase.js';
+import { juntarEvidenciasDaBase } from '../nuvem/conferencia.js';
+import * as auth from '../../lib/auth.js';
+import type { Sessao } from '../../lib/auth.js';
+
+/** Como está a ligação com a base compartilhada, em palavras para a tela. */
+type EstadoBase =
+  | { tipo: 'sem-projeto' }
+  | { tipo: 'sem-sessao' }
+  | { tipo: 'sem-permissao' }
+  | { tipo: 'carregando' }
+  | { tipo: 'ok'; total: number; quando: string }
+  | { tipo: 'erro'; mensagem: string };
+
+const PODE_REVISAR = new Set(['validador', 'gestor']);
 
 const AUTOR_PADRAO = 'coordenacao';
 
@@ -59,6 +75,14 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   const [assinaturas, setAssinaturas] = useState<Map<string, boolean>>(new Map());
   const [erro, setErro] = useState<string | null>(null);
   const [mexendoNoExemplo, setMexendoNoExemplo] = useState(false);
+  const [nuvem, setNuvem] = useState<ConfigSupabase | null>(null);
+  const [sessao, setSessao] = useState<Sessao | null>(() => auth.atual());
+  const [estadoBase, setEstadoBase] = useState<EstadoBase>({ tipo: 'carregando' });
+  useEffect(() => auth.aoMudar(setSessao), []);
+
+  /* Revisar na base exige papel de validador ou gestor. Quem coleta, se abrir
+     esta tela, vê o que tem no aparelho, como antes. */
+  const revisaNaBase = Boolean(nuvem && sessao?.refresh_token && sessao.papel && PODE_REVISAR.has(sessao.papel.papel));
 
   const ancoradora = useMemo(() => new AncoradoraMock({ rede: 'devnet (simulada)' }), []);
   const [ancoragens, setAncoragens] = useState<Map<string, string>>(new Map());
@@ -81,12 +105,39 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
     let vivo = true;
     (async () => {
       const aberto = await BancoLocal.abrir();
+      const cfg = await lerConfigNuvem();
       if (!vivo) return;
       setBanco(aberto);
+      setNuvem(cfg);
       await recarregar(aberto);
     })();
     return () => { vivo = false; };
   }, [recarregar]);
+
+  /** Puxa da base o que os celulares enviaram e junta no banco desta tela. */
+  const atualizarDaBase = useCallback(async () => {
+    if (!banco) return;
+    if (!nuvem) { setEstadoBase({ tipo: 'sem-projeto' }); return; }
+    if (!sessao?.refresh_token) { setEstadoBase({ tipo: 'sem-sessao' }); return; }
+    if (!revisaNaBase) { setEstadoBase({ tipo: 'sem-permissao' }); return; }
+    setEstadoBase({ tipo: 'carregando' });
+    try {
+      const vindos = await baixarEvidencias(nuvem);
+      const { total } = await juntarEvidenciasDaBase(banco, vindos);
+      await recarregar(banco);
+      setEstadoBase({ tipo: 'ok', total, quando: new Date().toISOString() });
+    } catch (e) {
+      setEstadoBase({ tipo: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
+    }
+  }, [banco, nuvem, sessao, revisaNaBase, recarregar]);
+
+  useEffect(() => { void atualizarDaBase(); }, [atualizarDaBase]);
+
+  // Quem revisa aparece com o nome da sessão, quando há uma.
+  useEffect(() => {
+    const nome = sessao?.papel?.nome;
+    if (nome) setAutor(atual => (atual === AUTOR_PADRAO ? nome : atual));
+  }, [sessao]);
 
   const registros = useMemo(() => guardados.map(g => g.registro), [guardados]);
   const fila = useMemo(() => montarFilaRevisao(registros, filtro), [registros, filtro]);
@@ -106,12 +157,18 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
         substituindo: registro.revisao !== null,
       });
       const anterior = guardados.find(g => g.id === registro.conteudo.id)!;
+      /* Na base primeiro, e só depois na tela: decisão que aparece aqui e não
+         chegou à base seria uma decisão que mais ninguém vê. A demonstração
+         nunca esteve na base, e fica só local. */
+      if (revisaNaBase && nuvem && !anterior.demonstracao && atualizado.revisao) {
+        await enviarRevisao(nuvem, registro.conteudo.id, atualizado.revisao);
+      }
       await banco.atualizarRegistro({ ...anterior, registro: atualizado });
       await recarregar(banco);
     } catch (e) {
-      setErro(e instanceof ErroDecisao ? e.message : String(e));
+      setErro(e instanceof ErroDecisao || e instanceof Error ? e.message : String(e));
     }
-  }, [banco, autor, guardados, recarregar]);
+  }, [banco, autor, guardados, recarregar, revisaNaBase, nuvem]);
 
   /* ------------------------------------------------------- exemplo ---------
      A tela le o banco do aparelho, que numa maquina de demonstracao esta vazio.
@@ -172,6 +229,8 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
           <input value={autor} onChange={e => setAutor(e.target.value)} />
         </label>
       </header>
+
+      <LinhaBase estado={estadoBase} aoAtualizar={() => void atualizarDaBase()} />
 
       {!salConfigurado() && (
         <div className="revisao-alerta">
@@ -403,4 +462,38 @@ function CartaoRevisao({ item, assinaturaConfere, aoDecidir }: PropsCartao) {
       </footer>
     </article>
   );
+}
+
+/* ---------------------------------------------------------------- base --- */
+
+const TEXTO_BASE: Record<Exclude<EstadoBase['tipo'], 'ok' | 'erro' | 'carregando'>, string> = {
+  'sem-projeto': 'Este site não tem a base compartilhada configurada: a tela mostra só o que está neste navegador.',
+  'sem-sessao': 'Entre no painel do projeto (#/painel) para ver as coletas que os celulares enviaram.',
+  'sem-permissao': 'Seu usuário não tem papel de validador ou gestor: a tela mostra só o que está neste navegador.',
+};
+
+function LinhaBase({ estado, aoAtualizar }: { estado: EstadoBase; aoAtualizar: () => void }) {
+  if (estado.tipo === 'ok') {
+    return (
+      <div className="revisao-base">
+        <span>
+          <b>{estado.total}</b> {estado.total === 1 ? 'coleta recebida' : 'coletas recebidas'} dos
+          celulares · atualizado às {new Date(estado.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+        </span>
+        <button className="botao-pequeno" onClick={aoAtualizar}>atualizar</button>
+      </div>
+    );
+  }
+  if (estado.tipo === 'carregando') {
+    return <div className="revisao-base"><span>Buscando as coletas na base…</span></div>;
+  }
+  if (estado.tipo === 'erro') {
+    return (
+      <div className="revisao-alerta">
+        Não deu para buscar as coletas na base: {estado.mensagem}{' '}
+        <button className="botao-pequeno" onClick={aoAtualizar}>tentar de novo</button>
+      </div>
+    );
+  }
+  return <div className="revisao-base"><span>{TEXTO_BASE[estado.tipo]}</span></div>;
 }

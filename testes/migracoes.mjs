@@ -92,6 +92,13 @@ const MIGRACOES = [
     semEla: 'o vínculo e os fechamentos de ciclo não atravessam aparelhos (o app tolera: grava sem eles)',
     mente: false,
   },
+  {
+    n: '07', arquivo: 'migracoes/07-evidencias-coleta.sql',
+    sonda: 'evidencias_coleta?select=id&limit=1',
+    cria: 'evidências do app de campo (IA, peso, alertas) e a conferência',
+    semEla: 'as coletas do celular ficam "a enviar" e a Conferência só vê o próprio navegador (o app tolera e diz qual migração falta)',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {

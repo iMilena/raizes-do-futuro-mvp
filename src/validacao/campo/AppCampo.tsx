@@ -20,7 +20,11 @@ import type { Classificacao } from '../ia/classificador.js';
 import { calcularPHash, reduzirParaCinza } from '../antifraude/phash.js';
 import { estimarOcupacaoDaImagem } from '../antifraude/ocupacao.js';
 import { Sincronizador } from '../sincronizacao/sincronizador.js';
-import { TransporteMemoria } from '../sincronizacao/transporte-memoria.js';
+import { lerConfigNuvem, TransporteSupabase } from '../nuvem/supabase.js';
+import type { ConfigSupabase } from '../nuvem/supabase.js';
+import * as auth from '../../lib/auth.js';
+import type { Sessao } from '../../lib/auth.js';
+import { devolverAFilaOQueNuncaSubiu } from '../sincronizacao/reenvio.js';
 import { lerPosicao, registrarColeta } from './registro-de-campo.js';
 import { CONFIG_PADRAO } from '../antifraude/deteccoes.js';
 import type { ClasseMaterial, SituacaoFila, Sinalizacao } from '../dominio/tipos.js';
@@ -30,6 +34,7 @@ import TelaPeso, { pesoValido, textoParaPeso } from './telas/TelaPeso.js';
 import { TelaConfirmacao, TelaSucesso } from './telas/TelaFim.js';
 import { TelaFila, TelaInicio } from './telas/TelaInicio.js';
 import TelaExportar from './telas/TelaExportar.js';
+import TelaEntrar from './telas/TelaEntrar.js';
 import type { EstadoExportacao } from './telas/TelaExportar.js';
 import { exportarColetas } from '../exportacao/exportar-coletas.js';
 import type { Exportacao } from '../exportacao/exportar-coletas.js';
@@ -37,7 +42,7 @@ import {
   compartilharArquivo, podeCompartilharArquivo, prepararFotoParaTreino, salvarArquivo,
 } from '../exportacao/foto-para-treino.js';
 
-type Passo = 'inicio' | 'foto' | 'material' | 'peso' | 'confere' | 'pronto' | 'fila' | 'exportar';
+type Passo = 'inicio' | 'foto' | 'material' | 'peso' | 'confere' | 'pronto' | 'fila' | 'exportar' | 'entrar';
 
 /** Onde o aparelho lembra quando exportou pela última vez. Não é dado de coleta. */
 const CHAVE_ULTIMA_EXPORTACAO = 'raizes-validacao:ultima-exportacao';
@@ -99,8 +104,19 @@ export default function AppCampo() {
   const exportacao = useRef<Exportacao | null>(null);
   const podeCompartilhar = useMemo(() => podeCompartilharArquivo(), []);
 
+  const [nuvem, setNuvem] = useState<ConfigSupabase | null>(null);
+  const [sessao, setSessao] = useState<Sessao | null>(() => auth.atual());
+  const [entrando, setEntrando] = useState(false);
+  const [erroEntrar, setErroEntrar] = useState<string | null>(null);
+
   const classificador = useMemo(() => classificadorPadrao(), []);
   const sincronizador = useRef<Sincronizador | null>(null);
+
+  /* Só envia com projeto configurado E alguém da operação conectado. Sem isso a
+     coleta fica na fila, "a enviar", que é a verdade: ela não saiu do celular. */
+  const podeEnviar = Boolean(nuvem && sessao?.refresh_token && sessao.papel);
+
+  useEffect(() => auth.aoMudar(setSessao), []);
 
   /* ------------------------------------------------------------ abertura --- */
 
@@ -121,9 +137,12 @@ export default function AppCampo() {
       void aplicarRetencao(aberto).then(({ apagadas }) => {
         if (apagadas > 0) console.info(`[validação] ${apagadas} foto(s) apagadas pelo prazo de retenção`);
       });
-      /* O transporte em memória é o padrão do piloto: o adaptador que fala com a
-         base compartilhada entra aqui, e só aqui, quando a equipe plugá-lo. */
-      sincronizador.current = new Sincronizador(aberto, new TransporteMemoria());
+      /* O transporte é a base compartilhada (Supabase), e só existe quando o site
+         tem projeto configurado. Sem ele, nada sai do aparelho. */
+      const cfg = await lerConfigNuvem();
+      if (!vivo) return;
+      setNuvem(cfg);
+      if (cfg) sincronizador.current = new Sincronizador(aberto, new TransporteSupabase(cfg));
 
       // O modelo carrega em segundo plano: a primeira tela não espera por ele.
       void classificador.iniciar();
@@ -146,16 +165,56 @@ export default function AppCampo() {
 
   /* --------------------------------------------------------------- rede --- */
 
-  const sincronizar = useCallback(async () => {
-    if (!banco || !sincronizador.current || sincronizando) return;
+  const sincronizar = useCallback(async (opcoes: { manual?: boolean } = {}) => {
+    if (!banco || !sincronizador.current || sincronizando || !podeEnviar) return;
     setSincronizando(true);
     try {
-      await sincronizador.current.sincronizar();
+      /* Uma vez por aparelho: o que a versão antiga marcou como "enviado" sem
+         enviar volta para a fila. */
+      await devolverAFilaOQueNuncaSubiu(banco);
+      /* Tocar em "Enviar agora" é uma pessoa pedindo nova tentativa: o que tinha
+         desistido depois de várias falhas volta para a fila. */
+      if (opcoes.manual) {
+        const falharam = await banco.itensDaFila('falhou');
+        if (falharam.length > 0) {
+          await banco.atualizarItensFila(falharam.map(i => ({ ...i, situacao: 'pendente' as const, tentativas: 0 })));
+        }
+      }
+      const resultado = await sincronizador.current.sincronizar();
+      if (resultado.erro) console.warn('[sincronização]', resultado.erro);
       await atualizarResumo(banco);
     } finally {
       setSincronizando(false);
     }
-  }, [banco, sincronizando, atualizarResumo]);
+  }, [banco, sincronizando, podeEnviar, atualizarResumo]);
+
+  // Ao abrir, e logo depois de entrar: se tem rede, já sobe o que estava esperando.
+  useEffect(() => {
+    if (banco && podeEnviar && navigator.onLine) void sincronizar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [banco, podeEnviar]);
+
+  /* ------------------------------------------------------------- conta --- */
+
+  const entrar = useCallback(async (email: string, senha: string) => {
+    if (!nuvem) return;
+    setEntrando(true);
+    setErroEntrar(null);
+    try {
+      await auth.entrar(nuvem, email, senha);
+      setPasso('inicio');
+    } catch (e) {
+      setErroEntrar(e instanceof Error ? e.message : String(e));
+      // Entrou sem papel: a sessão não serve para enviar, então não fica.
+      if ((e as { semPapel?: boolean }).semPapel) await auth.sair(nuvem);
+    } finally {
+      setEntrando(false);
+    }
+  }, [nuvem]);
+
+  const sair = useCallback(async () => {
+    if (nuvem) await auth.sair(nuvem);
+  }, [nuvem]);
 
   useEffect(() => {
     const entrou = () => { setOnline(true); void sincronizar(); };
@@ -359,6 +418,16 @@ export default function AppCampo() {
           />
         );
 
+      case 'entrar':
+        return (
+          <TelaEntrar
+            entrando={entrando}
+            erro={erroEntrar}
+            aoEntrar={(email, senha) => { void entrar(email, senha); }}
+            aoVoltar={() => setPasso('inicio')}
+          />
+        );
+
       case 'exportar':
         return (
           <TelaExportar
@@ -381,10 +450,16 @@ export default function AppCampo() {
             online={online}
             sincronizando={sincronizando}
             aoRegistrar={() => { limpar(); setPasso('foto'); }}
-            aoSincronizar={() => { void sincronizar(); }}
+            aoSincronizar={() => { void sincronizar({ manual: true }); }}
             aoVerFila={() => setPasso('fila')}
             diasAteApagar={diasAteApagar(fotosGuardadas.maisAntiga)}
             aoExportar={abrirExportar}
+            conta={{
+              nuvemConfigurada: nuvem !== null,
+              nome: podeEnviar ? (sessao?.papel?.nome ?? sessao?.usuario.email ?? null) : null,
+            }}
+            aoEntrar={() => { setErroEntrar(null); setPasso('entrar'); }}
+            aoSair={() => { void sair(); }}
           />
         );
     }
