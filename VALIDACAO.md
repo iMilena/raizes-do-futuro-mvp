@@ -330,23 +330,36 @@ O que o comprador do relatório recebe, para verificar sozinho, é uma
 raiz que está na cadeia, ele confere sem precisar confiar em nós, e sem que a
 cadeia jamais tenha visto a coleta.
 
-## Ligar a fila à base compartilhada
+## A fila sobe para a base compartilhada
 
-O transporte também é interface
-([`src/validacao/sincronizacao/transporte.ts`](src/validacao/sincronizacao/transporte.ts)),
-hoje implementada em memória. Para ligar ao Supabase que o projeto já usa
-([`src/lib/nuvem.js`](src/lib/nuvem.js), `supabase/migracoes/`):
+O transporte é o Supabase do projeto
+([`src/validacao/nuvem/supabase.ts`](src/validacao/nuvem/supabase.ts)), e a
+tabela é `evidencias_coleta`
+([`supabase/migracoes/07-evidencias-coleta.sql`](supabase/migracoes/07-evidencias-coleta.sql)).
 
-1. crie a migração da tabela de registros, com `id` (uuid, vindo do aparelho)
-   como chave primária, e `upsert` com `ignoreDuplicates`. A idempotência é
-   obrigação do servidor, e o esquema atual já trabalha assim, ver
-   `supabase/migracoes/01-chave-e-idempotencia.sql`
-2. implemente `enviar` (upsert em lote) e `jaRecebidos` (select por lista de ids)
-3. troque `new TransporteMemoria()` por ele em
-   [`src/validacao/campo/AppCampo.tsx`](src/validacao/campo/AppCampo.tsx). É a
-   única linha do app que sabe qual transporte está em uso
-4. o servidor deve reconferir o hash e a assinatura antes de gravar. O mock já
-   faz a conferência de hash, e o teste que garante isso está na suíte
+- **O catador entra uma vez no celular**, com o usuário que a coordenação criou
+  (papel `coletor`). Sem entrar, nada sai do aparelho e a tela diz isso; a coleta
+  continua funcionando igual. A sessão é a mesma do painel: mesmo domínio.
+- **Sobe o registro de evidência, não a foto.** A foto continua no aparelho, com
+  prazo, e sai só pela exportação.
+- **Idempotente:** o id nasce no aparelho e o envio usa `on_conflict=id` com
+  `ignore-duplicates`. Rede que cai no meio do envio não duplica.
+- **Um registro recusado não prende os outros:** se o lote volta recusado, o
+  transporte envia um a um para achar o culpado. Falha passageira (sem rede,
+  sessão vencida, tabela ainda não criada) deixa a coleta na fila; "Enviar
+  agora" devolve à fila o que tinha desistido.
+- **A conferência lê da base:** com papel `validador` ou `gestor`, a aba
+  Conferência (e `revisao.html`) puxa as coletas e grava a decisão **na base
+  primeiro**, e só então na tela. Coletor lê só o que ele mesmo enviou.
+- **O banco garante o que importa:** sem DELETE para ninguém; UPDATE só nas
+  colunas de revisão; as colunas de material, peso e dia têm de bater com o JSON
+  assinado. Quem confere keccak e assinatura é a tela de conferência, porque o
+  Postgres do Supabase não tem keccak.
+- **Aparelho que usou a versão sem nuvem:** o transporte antigo respondia
+  "recebido" para tudo. Na primeira sincronização real, o que estava marcado
+  como enviado volta à fila uma vez ([`reenvio.ts`](src/validacao/sincronizacao/reenvio.ts)).
+
+Como ligar está em [SUPABASE.md](SUPABASE.md), "Coletas do app de campo".
 
 ## Limites conhecidos
 
@@ -365,17 +378,14 @@ Coisas que este módulo não resolve, e que é melhor estarem escritas:
 - **A coordenação não vê a foto no painel.** É consequência direta de a foto
   ficar no aparelho. O painel mostra a evidência (distâncias, minutos, metros,
   quilos) e o motivo; quando não bastar, o caminho é falar com a pessoa.
-- **A coordenação recebe as coletas por arquivo, não pela rede.** A exportação
-  é o caminho do piloto; a sincronização com a base compartilhada continua
-  descrita abaixo, e é o passo seguinte.
-- **O painel lê o banco local do navegador em que está aberto.** É o suficiente
-  para demonstração e para revisar no mesmo aparelho, e vira a base compartilhada
-  na mesma troca de uma linha que liga o transporte ao Supabase, descrita acima.
+- **Sem login, a conferência só vê o próprio navegador.** Com a base
+  configurada e alguém de papel `validador` ou `gestor` conectado, ela vê o que
+  os celulares enviaram.
 - **Convivem dois caminhos de validação.** A aba "Validação" do painel tem o
   botão antigo, de um clique e sem evidência anexada, que é justamente o que este
   módulo substitui. Ele continua lá porque aposentá-lo é decisão de operação, com
-  gente treinada nele, e porque enquanto o transporte for em memória os dois não
-  compartilham dados. A aba avisa disso em texto, e aponta para a Conferência.
+  gente treinada nele, e porque os dois
+  gravam em tabelas diferentes (`coletas` e `evidencias_coleta`). A aba avisa disso em texto, e aponta para a Conferência.
 - **Um aparelho, um coletor.** O piloto assume isso, e a identidade do aparelho é
   a chave que assina. Aparelho compartilhado entre coletores exigiria repensar a
   assinatura.

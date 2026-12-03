@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { existsSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
 
@@ -39,8 +40,37 @@ function preloadFontesDaCapa() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), preloadFontesDaCapa()],
+/* A base compartilhada (Supabase) em produção.
+
+   O app lê `supabase.json` do próprio site, e `public/supabase.json` fica fora
+   do git (cada ambiente aponta para o seu projeto). Sem este plugin, o build da
+   hospedagem nunca teria o arquivo, e o site publicado seria sempre local.
+
+   Então, se a hospedagem define VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, o
+   build escreve o arquivo. As duas são públicas por natureza (vão para o
+   navegador de qualquer jeito); quem protege os dados são as policies do banco.
+   Um public/supabase.json presente tem precedência: é o que se usa na máquina de
+   desenvolvimento. */
+function supabaseJsonDoAmbiente(env) {
+  return {
+    name: 'supabase-json-do-ambiente',
+    apply: 'build',
+    generateBundle() {
+      const url = env.VITE_SUPABASE_URL?.trim();
+      const anonKey = env.VITE_SUPABASE_ANON_KEY?.trim();
+      if (!url || !anonKey) return;
+      if (existsSync(resolve(process.cwd(), 'public/supabase.json'))) return;
+      this.emitFile({
+        type: 'asset',
+        fileName: 'supabase.json',
+        source: JSON.stringify({ url, anonKey }),
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), preloadFontesDaCapa(), supabaseJsonDoAmbiente(loadEnv(mode, process.cwd(), 'VITE_'))],
   build: {
     rollupOptions: {
       input: {
@@ -64,4 +94,4 @@ export default defineConfig({
        build o Rollup emite o .wasm como ativo e o caminho fecha sozinho. */
     exclude: ['onnxruntime-web', 'onnxruntime-web/wasm'],
   },
-});
+}));
