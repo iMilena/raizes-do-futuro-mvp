@@ -117,7 +117,7 @@ export const faq = {
     ['O app é pago?', 'Não. O app é grátis e não tem anúncios. Ele abre pelo navegador e fica na tela inicial do celular.'],
     ['Por que não está na Play Store?', 'Nesta fase de teste, o app é instalado pelo navegador, que é grátis e funciona em Android e iPhone. A versão da Play Store vem depois, publicada pela organização do projeto.'],
     ['E se eu não tiver internet?', 'O app abre sem internet e mostra o último saldo salvo. As entregas e os pedidos ficam guardados no celular e são enviados sozinhos quando o sinal voltar.'],
-    ['Preciso ter conta de e-mail?', 'Não. A entrada é pelo número de telefone, com um código da agente do Raízes ou por SMS. Depois, você usa um PIN de 4 números.'],
+    ['Preciso ter conta de e-mail?', 'Não. A entrada é pelo número de telefone, com um código que a agente do Raízes passa para você. Depois, você usa um PIN de 4 números.'],
     ['Quem pode ver os meus dados?', 'No servidor, a família aparece só como um código. Nome, fotos e documentos ficam no seu celular. A equipe vê as entregas e os compromissos para validar os pagamentos, e você pode retirar a autorização quando quiser.'],
     ['Meu celular é antigo. Funciona?', 'O app foi feito para celular simples. Se tiver dificuldade, a agente do Raízes instala com você ou atende a sua família pelo app dela.'],
   ],
