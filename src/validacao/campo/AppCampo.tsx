@@ -12,7 +12,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BancoLocal } from '../armazenamento/bd.js';
 import type { RegistroGuardado } from '../armazenamento/bd.js';
-import { aplicarRetencao } from '../armazenamento/retencao.js';
+import { aplicarRetencao, DIAS_RETENCAO_PADRAO } from '../armazenamento/retencao.js';
 import { IdentidadeDispositivo } from '../identidade/chave-dispositivo.js';
 import { pseudonimoDe } from '../identidade/pseudonimo.js';
 import { classificadorPadrao } from '../ia/classificador.js';
@@ -29,8 +29,29 @@ import TelaMaterial from './telas/TelaMaterial.js';
 import TelaPeso, { pesoValido, textoParaPeso } from './telas/TelaPeso.js';
 import { TelaConfirmacao, TelaSucesso } from './telas/TelaFim.js';
 import { TelaFila, TelaInicio } from './telas/TelaInicio.js';
+import TelaExportar from './telas/TelaExportar.js';
+import type { EstadoExportacao } from './telas/TelaExportar.js';
+import { exportarColetas } from '../exportacao/exportar-coletas.js';
+import type { Exportacao } from '../exportacao/exportar-coletas.js';
+import {
+  compartilharArquivo, podeCompartilharArquivo, prepararFotoParaTreino, salvarArquivo,
+} from '../exportacao/foto-para-treino.js';
 
-type Passo = 'inicio' | 'foto' | 'material' | 'peso' | 'confere' | 'pronto' | 'fila';
+type Passo = 'inicio' | 'foto' | 'material' | 'peso' | 'confere' | 'pronto' | 'fila' | 'exportar';
+
+/** Onde o aparelho lembra quando exportou pela última vez. Não é dado de coleta. */
+const CHAVE_ULTIMA_EXPORTACAO = 'raizes-validacao:ultima-exportacao';
+
+function lerUltimaExportacao(): string | null {
+  try { return localStorage.getItem(CHAVE_ULTIMA_EXPORTACAO); } catch { return null; }
+}
+
+/** Dias até a retenção apagar a foto mais antiga, ou null se não há foto. */
+function diasAteApagar(maisAntiga: string | null, agora = Date.now()): number | null {
+  if (!maisAntiga) return null;
+  const idadeDias = Math.floor((agora - new Date(maisAntiga).getTime()) / 86_400_000);
+  return DIAS_RETENCAO_PADRAO - idadeDias;
+}
 
 const PASSOS_VISIVEIS: Partial<Record<Passo, string>> = {
   foto: '1 de 3', material: '2 de 3', peso: '3 de 3',
@@ -70,6 +91,14 @@ export default function AppCampo() {
   const [online, setOnline] = useState(navigator.onLine);
   const [sincronizando, setSincronizando] = useState(false);
 
+  const [fotosGuardadas, setFotosGuardadas] = useState<{ quantidade: number; maisAntiga: string | null }>({
+    quantidade: 0, maisAntiga: null,
+  });
+  const [estadoExportacao, setEstadoExportacao] = useState<EstadoExportacao>({ fase: 'parado' });
+  const [ultimaExportacao, setUltimaExportacao] = useState<string | null>(lerUltimaExportacao);
+  const exportacao = useRef<Exportacao | null>(null);
+  const podeCompartilhar = useMemo(() => podeCompartilharArquivo(), []);
+
   const classificador = useMemo(() => classificadorPadrao(), []);
   const sincronizador = useRef<Sincronizador | null>(null);
 
@@ -108,6 +137,7 @@ export default function AppCampo() {
     setRegistros(lista);
     const itens = await bancoAtual.itensDaFila();
     setSituacoes(new Map(itens.map(i => [i.id, i.situacao])));
+    setFotosGuardadas(await bancoAtual.resumoFotos());
   }, []);
 
   useEffect(() => {
@@ -213,6 +243,49 @@ export default function AppCampo() {
     setSinalizacoes([]);
   }, []);
 
+  /* ------------------------------------------------------------ exportar --- */
+
+  const abrirExportar = useCallback(() => {
+    exportacao.current = null;
+    setEstadoExportacao({ fase: 'parado' });
+    setPasso('exportar');
+  }, []);
+
+  const prepararExportacao = useCallback(async () => {
+    if (!banco) return;
+    setEstadoExportacao({ fase: 'preparando', feitas: 0, total: 0 });
+    try {
+      const pronta = await exportarColetas(banco, {
+        prepararFoto: prepararFotoParaTreino,
+        aoProgredir: (feitas, total) => setEstadoExportacao({ fase: 'preparando', feitas, total }),
+      });
+      exportacao.current = pronta;
+      setEstadoExportacao({
+        fase: 'pronto', resumo: pronta.resumo, nomeArquivo: pronta.nomeArquivo, entregue: null,
+      });
+    } catch (erro) {
+      console.error('[exportação]', erro);
+      setEstadoExportacao({
+        fase: 'erro',
+        mensagem: 'Pode faltar espaço no celular. Feche outros aplicativos e tente de novo.',
+      });
+    }
+  }, [banco]);
+
+  const entregarExportacao = useCallback(async (como: 'compartilhar' | 'salvar') => {
+    const pronta = exportacao.current;
+    if (!pronta) return;
+    const resultado = como === 'compartilhar'
+      ? await compartilharArquivo(pronta.arquivo, pronta.nomeArquivo)
+      : salvarArquivo(pronta.arquivo, pronta.nomeArquivo);
+    if (resultado === 'cancelado') return;
+
+    const agora = new Date().toISOString();
+    try { localStorage.setItem(CHAVE_ULTIMA_EXPORTACAO, agora); } catch { /* modo privado */ }
+    setUltimaExportacao(agora);
+    setEstadoExportacao(estado => estado.fase === 'pronto' ? { ...estado, entregue: resultado } : estado);
+  }, []);
+
   /* --------------------------------------------------------------- telas --- */
 
   const conteudo = () => {
@@ -277,7 +350,29 @@ export default function AppCampo() {
         );
 
       case 'fila':
-        return <TelaFila registros={registros} situacoes={situacoes} aoVoltar={() => setPasso('inicio')} />;
+        return (
+          <TelaFila
+            registros={registros}
+            situacoes={situacoes}
+            aoVoltar={() => setPasso('inicio')}
+            aoExportar={abrirExportar}
+          />
+        );
+
+      case 'exportar':
+        return (
+          <TelaExportar
+            estado={estadoExportacao}
+            fotosGuardadas={fotosGuardadas.quantidade}
+            diasAteApagar={diasAteApagar(fotosGuardadas.maisAntiga)}
+            ultimaExportacao={ultimaExportacao}
+            podeCompartilhar={podeCompartilhar}
+            aoPreparar={() => { void prepararExportacao(); }}
+            aoCompartilhar={() => { void entregarExportacao('compartilhar'); }}
+            aoSalvar={() => { void entregarExportacao('salvar'); }}
+            aoVoltar={() => { exportacao.current = null; setPasso('inicio'); }}
+          />
+        );
 
       default:
         return (
@@ -288,6 +383,8 @@ export default function AppCampo() {
             aoRegistrar={() => { limpar(); setPasso('foto'); }}
             aoSincronizar={() => { void sincronizar(); }}
             aoVerFila={() => setPasso('fila')}
+            diasAteApagar={diasAteApagar(fotosGuardadas.maisAntiga)}
+            aoExportar={abrirExportar}
           />
         );
     }

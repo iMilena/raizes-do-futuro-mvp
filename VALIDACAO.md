@@ -46,6 +46,41 @@ avisa e o catador escolhe o material à mão. Para ter a classificação automá
 siga o [README do modelo](modelo/README.md), que termina gravando
 `public/modelo/`.
 
+## Exportar as coletas para testar a IA
+
+Enquanto o envio à base compartilhada não está ligado, as coletas reais saem do
+celular por aqui. No app de campo: **Minhas coletas → Exportar para a
+coordenação → Preparar arquivo**, e depois **Enviar** (WhatsApp, Drive, e-mail)
+ou **Salvar no celular** (vai para Downloads). Quando faltam 7 dias para alguma
+foto ser apagada pelo prazo, a tela inicial avisa e leva para a exportação.
+
+Sai um ZIP ([exportar-coletas.ts](src/validacao/exportacao/exportar-coletas.ts)):
+
+| no ZIP | o que é |
+| --- | --- |
+| `boipeba/<material>/*.jpg` | as fotos, na pasta do material que o catador **confirmou** |
+| `planilhas/coletas-<ponto>-<data>.csv` | uma linha por coleta: sugestão da IA, confiança, material final, se foi corrigido, peso, alertas |
+| `LEIA-ME.txt` | o que é, como usar e o cuidado com as fotos |
+
+Descompactado dentro de `modelo/dados/`, as fotos caem onde o retreino procura.
+A mesma coleta gera sempre o mesmo nome de arquivo, então exportações de
+aparelhos e de semanas diferentes se juntam na mesma pasta sem duplicar. A
+planilha abre no Excel com dois cliques; em Python,
+`pd.read_csv(caminho, sep=';', decimal=',')`.
+
+Decisões que importam:
+
+- **A foto é regravada antes de entrar**: 1024 px no lado maior, JPEG novo. Isso
+  tira o EXIF, inclusive a coordenada exata que a câmera pode gravar, e reduz
+  uma foto de 3 MB para uns 150 kB. Se a regravação falha, a foto fica de fora;
+  a original nunca entra no lugar dela.
+- **Não vão** pseudônimo do coletor, geohash nem chave do aparelho. Nada disso
+  ajuda a avaliar a IA.
+- **Demonstração fica de fora.**
+- Exportar não apaga nada do celular e não mexe na fila de envio.
+
+Exporte toda semana: a foto é apagada do aparelho 30 dias depois da coleta.
+
 ## Onde a coordenação revisa
 
 A mesma tela vive em dois lugares, e o componente é um só
@@ -330,6 +365,9 @@ Coisas que este módulo não resolve, e que é melhor estarem escritas:
 - **A coordenação não vê a foto no painel.** É consequência direta de a foto
   ficar no aparelho. O painel mostra a evidência (distâncias, minutos, metros,
   quilos) e o motivo; quando não bastar, o caminho é falar com a pessoa.
+- **A coordenação recebe as coletas por arquivo, não pela rede.** A exportação
+  é o caminho do piloto; a sincronização com a base compartilhada continua
+  descrita abaixo, e é o passo seguinte.
 - **O painel lê o banco local do navegador em que está aberto.** É o suficiente
   para demonstração e para revisar no mesmo aparelho, e vira a base compartilhada
   na mesma troca de uma linha que liga o transporte ao Supabase, descrita acima.

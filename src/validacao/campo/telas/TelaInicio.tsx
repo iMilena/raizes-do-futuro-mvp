@@ -20,10 +20,16 @@ interface PropsInicio {
   aoRegistrar: () => void;
   aoSincronizar: () => void;
   aoVerFila: () => void;
+  /** Dias até a foto mais antiga ser apagada, quando isso está perto. */
+  diasAteApagar: number | null;
+  aoExportar: () => void;
 }
 
+/** A partir de quantos dias antes do prazo a tela inicial avisa. */
+export const DIAS_DE_AVISO = 7;
+
 export function TelaInicio({
-  contagem, online, sincronizando, aoRegistrar, aoSincronizar, aoVerFila,
+  contagem, online, sincronizando, aoRegistrar, aoSincronizar, aoVerFila, diasAteApagar, aoExportar,
 }: PropsInicio) {
   const pendentes = contagem.pendente + contagem.enviando;
 
@@ -49,6 +55,18 @@ export function TelaInicio({
             <span className="rotulo">a conferir</span>
           </div>
         </div>
+
+        {diasAteApagar !== null && diasAteApagar <= DIAS_DE_AVISO && (
+          <div className="aviso" role="status">
+            <b>
+              {diasAteApagar <= 0
+                ? 'Há fotos sendo apagadas hoje.'
+                : `Há fotos que serão apagadas em ${diasAteApagar} ${diasAteApagar === 1 ? 'dia' : 'dias'}.`}
+            </b>
+            <span>Exporte antes, para a coordenação usar no treino da IA.</span>
+            <button className="botao-voltar" onClick={aoExportar}>Exportar coletas →</button>
+          </div>
+        )}
 
         <button className="botao-voltar" onClick={aoVerFila}>Ver minhas coletas →</button>
       </div>
@@ -76,6 +94,7 @@ interface PropsFila {
   registros: RegistroGuardado[];
   situacoes: Map<string, SituacaoFila>;
   aoVoltar: () => void;
+  aoExportar: () => void;
 }
 
 const TEXTO_SITUACAO: Record<SituacaoFila, string> = {
@@ -85,7 +104,7 @@ const TEXTO_SITUACAO: Record<SituacaoFila, string> = {
   falhou: 'a conferir',
 };
 
-export function TelaFila({ registros, situacoes, aoVoltar }: PropsFila) {
+export function TelaFila({ registros, situacoes, aoVoltar, aoExportar }: PropsFila) {
   return (
     <>
       <div className="campo-corpo">
@@ -114,6 +133,11 @@ export function TelaFila({ registros, situacoes, aoVoltar }: PropsFila) {
 
       <div className="campo-rodape">
         <button className="botao botao-principal" onClick={aoVoltar}>Voltar</button>
+        {registros.length > 0 && (
+          <button className="botao botao-secundario" onClick={aoExportar}>
+            Exportar para a coordenação
+          </button>
+        )}
       </div>
     </>
   );

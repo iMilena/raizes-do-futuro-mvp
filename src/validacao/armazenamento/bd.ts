@@ -246,6 +246,35 @@ export class BancoLocal {
     await aoFim(transacao);
   }
 
+  /**
+   * Quantas fotos o aparelho guarda, e de quando é a mais antiga.
+   *
+   * Serve para avisar antes de a retenção apagar foto que ainda não foi
+   * exportada para o retreino. Percorre só as chaves e o instante, sem ler os
+   * arquivos.
+   */
+  async resumoFotos(): Promise<{ quantidade: number; maisAntiga: string | null }> {
+    const transacao = this.banco.transaction([DEPOSITOS.fotos], 'readonly');
+    const deposito = transacao.objectStore(DEPOSITOS.fotos);
+    let quantidade = 0;
+    let maisAntiga: string | null = null;
+
+    await new Promise<void>((resolver, rejeitar) => {
+      const cursor = deposito.openCursor();
+      cursor.onsuccess = () => {
+        const atual = cursor.result;
+        if (!atual) return resolver();
+        const { criadoEm } = atual.value as FotoGuardada;
+        quantidade++;
+        if (maisAntiga === null || criadoEm < maisAntiga) maisAntiga = criadoEm;
+        atual.continue();
+      };
+      cursor.onerror = () => rejeitar(cursor.error);
+    });
+
+    return { quantidade, maisAntiga };
+  }
+
   /** Apaga fotos mais velhas que o prazo de retenção. */
   async apagarFotosAnterioresA(limite: Date): Promise<number> {
     const transacao = this.banco.transaction([DEPOSITOS.fotos], 'readwrite');

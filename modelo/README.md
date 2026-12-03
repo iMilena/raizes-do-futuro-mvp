@@ -151,9 +151,13 @@ pior que não classificar.
 públicos juntos, porque são a distribuição de verdade (areia, sol a pino, lona
 azul, material molhado).
 
-1. Junte as fotos em `dados/boipeba/<classe>/`. A fonte mais valiosa é o que os
-   catadores **corrigiram** no app: todo registro com `corrigidoPorHumano: true`
-   é uma foto que o modelo errou, com o rótulo certo dado por quem estava lá.
+1. Junte as fotos em `dados/boipeba/<classe>/`. O app de campo já entrega
+   assim: **Minhas coletas → Exportar para a coordenação** gera um ZIP que,
+   descompactado dentro de `modelo/dados/`, põe cada foto na pasta certa (ver
+   "Exportar as coletas" em [../VALIDACAO.md](../VALIDACAO.md)). A fonte mais
+   valiosa é o que os catadores **corrigiram**: a coluna
+   `corrigido_pelo_catador` da planilha marca as fotos que o modelo errou, com o
+   rótulo certo dado por quem estava lá.
 2. Ajuste a seção `afinamento` do `configuracao/treino.yaml`.
 3. Rode:
 
