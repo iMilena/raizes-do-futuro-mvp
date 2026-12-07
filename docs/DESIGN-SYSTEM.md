@@ -35,8 +35,8 @@ qualquer CSS ou componente do projeto, sem importar nada.
    na logo, em ilustrações e no lado "infância" dos gráficos. A única cor de
    ação é o verde.
 2. **Uma família de letra.** Geist para tudo; Geist Mono só para hash, endereço
-   de carteira e código de lote. Única exceção: o nome "Raízes do Futuro" no
-   topo da capa do site, em Fraunces (`--rf-fonte-capa`).
+   de carteira e código de lote. Única exceção: na capa do site, a palavra
+   "RAÍZES" e o nome "Raízes do Futuro" no topo, em Fraunces (`--rf-fonte-capa`).
 3. **Todo valor vem de um token.** Nenhuma cor, tamanho de letra, peso, espaço,
    raio ou sombra escrito à mão no CSS ou no JSX. Precisa de um valor que não
    existe? Ele entra primeiro na página do design system, depois em
@@ -123,7 +123,7 @@ sobre fundo claro (não passam no contraste).
 | --- | --- |
 | `--rf-fonte` | Geist |
 | `--rf-fonte-mono` | Geist Mono (só hash, carteira, código de lote) |
-| `--rf-fonte-capa` | Fraunces, peso 400: só no nome "Raízes do Futuro" do topo da capa do site (Explorar). Não usar em mais nada. |
+| `--rf-fonte-capa` | Fraunces: só na capa do site (Explorar), na palavra "RAÍZES" (peso 300) e no nome "Raízes do Futuro" do topo (peso 400). Não usar em mais nada. |
 | `--rf-peso-normal` / `-medio` / `-forte` | 400 / 500 / 600: os únicos pesos |
 
 | Estilo | Token de tamanho | Tamanho | Peso | Uso |
@@ -238,8 +238,8 @@ Eles continuam no código até cada área ser migrada:
 | Campo e revisão | `--verde`, `--tinta`… dentro de `campo.css` e `revisao.css` | App de campo, revisão |
 
 **Feito (etapa 1):** fontes e pesos. Todas as telas usam só Geist e Geist Mono,
-nos pesos 400, 500 e 600, sem itálico (fora o nome no topo da capa, em
-Fraunces). As variáveis de fonte dos sistemas
+nos pesos 400, 500 e 600, sem itálico (fora a palavra "RAÍZES" e o nome no topo da
+capa, em Fraunces). As variáveis de fonte dos sistemas
 antigos (`--fd`, `--f-body`, `--fonte`, `--rf-font-family`…) agora apontam
 para `--rf-fonte` e `--rf-fonte-mono`. As cores ainda não mudaram.
 

@@ -54,7 +54,7 @@
 :root {
   --rf-fonte: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --rf-fonte-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Só no nome "Raízes do Futuro" do topo da capa do site (Explorar). */
+  /* Só na capa do site (Explorar): a palavra "RAÍZES" e o nome no topo. */
   --rf-fonte-capa: 'Fraunces Variable', 'Fraunces', Georgia, serif;
 
   --rf-tamanho-capa: 64px;
