@@ -124,7 +124,7 @@
   display: block;
   font-family: var(--fu);
   font-size: clamp(30px, 5vw, 42px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.05;
   color: var(--foam);

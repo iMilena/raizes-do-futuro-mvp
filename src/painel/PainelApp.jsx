@@ -48,7 +48,7 @@ const Validacao = lazy(() => import('../views/Validacao.jsx'));
 /* Do módulo de Validação de Coleta. É TSX no meio do JSX, e o Vite não se
    incomoda: o que muda é só o carregador. Mora em src/validacao/ porque também
    é servido como página própria (revisao.html), para a coordenação que prefere
-   abrir direto. Ver VALIDACAO.md. */
+   abrir direto. Ver docs/VALIDACAO.md. */
 const Conferencia = lazy(() => import('../validacao/revisao/PainelRevisao.tsx'));
 const Mercado = lazy(() => import('../views/Mercado.jsx'));
 const Fundo = lazy(() => import('../views/Fundo.jsx'));

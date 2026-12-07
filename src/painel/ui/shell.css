@@ -48,7 +48,7 @@
 .pn-seal img { width: 26px; height: 26px; object-fit: contain; display: block; }
 .pn-brand-name {
   font-family: var(--fu);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   letter-spacing: -0.015em;
   line-height: 1.15;
@@ -72,7 +72,7 @@
 .pn-jgroup {
   padding: 0 10px 6px;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--t3);
@@ -116,7 +116,7 @@
 .pn-jbadge {
   margin-left: auto;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
@@ -146,14 +146,14 @@
   background: none;
   font: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--t3);
   cursor: pointer;
 }
 .pn-seg button[aria-pressed="true"] { background: var(--deep); color: var(--t1); box-shadow: var(--sh); }
 
 .pn-crumb { margin: 0; font-size: 13px; color: var(--t3); white-space: nowrap; }
-.pn-crumb b { color: var(--t1); font-weight: 700; }
+.pn-crumb b { color: var(--t1); font-weight: 600; }
 
 /* subabas de "Famílias e carteiras" */
 .pn-subabas {
@@ -172,7 +172,7 @@
   background: none;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--t3);
   padding: 8px 14px;
   border-radius: 9px;
@@ -249,7 +249,7 @@
 .pn-ctx .now {
   font-family: var(--fu);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.2;
   white-space: nowrap;
@@ -315,7 +315,7 @@
   background: var(--warn);
   color: var(--abyss);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   display: grid;
   place-items: center;
   font-family: var(--fm);
@@ -462,10 +462,13 @@
   color: var(--t1);
 }
 /* O caminho não encolhe; quem cede espaço é a busca, que desce para a própria
-   linha antes de a barra passar da largura da tela. */
+   linha antes de a barra passar da largura da tela. Com nomes de tela longos
+   ("Famílias / Famílias e carteiras") a barra precisa de ~1620px numa linha
+   só. A quebra fica ligada sempre: se algo não couber, desce de linha em vez
+   de empurrar a página para o lado. */
 .pn-ctx { flex: none; }
-@media (max-width: 1520px) {
-  .pn-topbar { flex-wrap: wrap; }
+.pn-topbar { flex-wrap: wrap; }
+@media (max-width: 1720px) {
   .pn-topbar .busca-global { order: 5; flex-basis: 100%; max-width: none; }
 }
 

@@ -4,7 +4,7 @@ import { Icon } from './Icones';
    O cabeçalho que abre as telas, sempre na mesma ordem:
 
      onde estou      rótulo "Área · Tela", em maiúsculas
-     o que é isto    a frase-título, em Fraunces
+     o que é isto    a frase-título, em Geist
      para que serve  uma frase de propósito
 
    Resumo antes do detalhe. Sem isso, cada tela começava direto num gráfico ou

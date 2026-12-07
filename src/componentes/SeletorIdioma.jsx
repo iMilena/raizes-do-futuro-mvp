@@ -18,7 +18,7 @@ import { useIdioma } from '../lib/i18n.jsx';
 --------------------------------------------------------------------------- */
 const CSS = `
 .sel-idioma{display:inline-flex;align-items:center;height:auto;box-sizing:border-box;flex:0 0 auto;margin:0;gap:2px;padding:3px;border-radius:999px;background:rgba(4,16,13,.72);
-  border:1px solid rgba(207,237,217,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:700 12.5px/1 Manrope,system-ui,sans-serif}
+  border:1px solid rgba(207,237,217,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 12.5px/1 var(--rf-fonte)}
 .sel-idioma button{min-width:40px;min-height:36px;padding:0 10px;border:0;border-radius:999px;background:transparent;
   color:#cfedd9;font:inherit;letter-spacing:.06em;cursor:pointer}
 .sel-idioma button:hover{background:rgba(127,217,154,.16);color:#fff}
@@ -30,7 +30,7 @@ const CSS = `
 .sel-idioma.sel-idioma--claro button:hover{background:#eef5f0;color:#10241d}
 .sel-idioma.sel-idioma--claro button[aria-pressed="true"]{background:#2e5a3e;color:#fff}
 
-.sel-idioma-c{position:relative;flex:0 0 auto;font:700 13px/1 Manrope,system-ui,sans-serif}
+.sel-idioma-c{position:relative;flex:0 0 auto;font:600 13px/1 var(--rf-fonte)}
 .sel-idioma-c > button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;
   border:1px solid rgba(207,237,217,.28);background:transparent;color:#cfedd9;font:inherit;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
 .sel-idioma-c > button:hover,.sel-idioma-c > button[aria-expanded="true"]{border-color:#cfedd9;color:#fff}
@@ -40,7 +40,7 @@ const CSS = `
 .sel-idioma-c ul{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;margin:0;padding:6px;list-style:none;border-radius:14px;
   background:rgba(6,23,19,.97);border:1px solid rgba(207,237,217,.2);box-shadow:0 14px 40px rgba(0,0,0,.45);z-index:200}
 .sel-idioma-c li button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 12px;border:0;border-radius:10px;
-  background:transparent;color:#cfedd9;font:600 14px/1 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+  background:transparent;color:#cfedd9;font:600 14px/1 var(--rf-fonte);text-align:left;cursor:pointer}
 .sel-idioma-c li button:hover,.sel-idioma-c li button:focus-visible{background:rgba(127,217,154,.14);color:#fff}
 .sel-idioma-c li button[aria-checked="true"]{color:#7fd99a}
 .sel-idioma-c li small{font-size:11px;letter-spacing:.08em;opacity:.7}

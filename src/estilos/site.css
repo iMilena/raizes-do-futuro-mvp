@@ -33,10 +33,11 @@
   --muted: rgba(207, 237, 217, 0.66);
   --line: rgba(207, 237, 217, 0.13);
 
-  /* tipografia: as três famílias saem do próprio domínio (ver fontes.js) */
-  --f-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
-  --f-body: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* tipografia: apelidos das fontes da marca (src/marca/variaveis.css). Código
+     novo usa --rf-fonte e --rf-fonte-mono direto. */
+  --f-display: var(--rf-fonte);
+  --f-body: var(--rf-fonte);
+  --f-mono: var(--rf-fonte-mono);
 
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
 

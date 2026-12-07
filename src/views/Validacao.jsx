@@ -329,7 +329,7 @@ export default function Validacao() {
                 Continua aqui porque a operação trabalha com ele hoje e aposentá-lo é
                 decisão de campo, não de código. O caminho novo, com foto, hash
                 perceptual, assinatura do aparelho e conferência humana, está na aba
-                Conferência (módulo de Validação de Coleta, ver VALIDACAO.md). */}
+                Conferência (módulo de Validação de Coleta, ver docs/VALIDACAO.md). */}
             <Nota tipo="w" icone="alert">
               <b>Validação por confiança.</b> Este botão marca a coleta como validada sem
               evidência anexada. As coletas registradas pelo app de campo trazem foto,

@@ -48,7 +48,7 @@
   background: var(--areia);
   border-radius: 14px;
   color: var(--tinta);
-  font-family: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  font-family: var(--rf-fonte);
   font-size: 16px;
   line-height: 1.45;
   text-align: left;
@@ -89,7 +89,7 @@
   color: inherit;
 }
 
-.revisao code { font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 0.85em; }
+.revisao code { font-family: var(--rf-fonte-mono); font-size: 0.85em; }
 
 /* ------------------------------------------------------------- cabeçalho --- */
 
@@ -122,13 +122,13 @@
   border: 2px solid var(--borda); border-radius: 14px;
 }
 .revisao .numero-caixa.destaque { border-color: var(--atencao); background: var(--atencao-fundo); }
-.revisao .numero-caixa .numero { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
-.revisao .numero-caixa .rotulo { font-size: 0.8rem; color: var(--suave); font-weight: 700; }
+.revisao .numero-caixa .numero { display: block; font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.revisao .numero-caixa .rotulo { font-size: 0.8rem; color: var(--suave); font-weight: 600; }
 
 .revisao .revisao-filtros { display: flex; gap: 8px; margin-bottom: 18px; }
 .revisao .filtro {
   padding: 8px 16px; border: 2px solid var(--borda); border-radius: 999px;
-  background: var(--branco); font: inherit; font-weight: 700; color: var(--suave); cursor: pointer;
+  background: var(--branco); font: inherit; font-weight: 600; color: var(--suave); cursor: pointer;
 }
 .revisao .filtro.ativo { border-color: var(--verde); background: var(--verde); color: var(--branco); }
 
@@ -169,7 +169,7 @@
   gap: 10px; margin: 14px 0;
 }
 .revisao .dados dt {
-  font-size: 0.75rem; color: var(--suave); font-weight: 700;
+  font-size: 0.75rem; color: var(--suave); font-weight: 600;
   text-transform: uppercase; letter-spacing: 0.03em;
 }
 .revisao .dados dd { margin: 2px 0 0; font-size: 0.95rem; }
@@ -181,7 +181,7 @@
 }
 .revisao .sinal.alta { background: var(--alerta-fundo); border-color: var(--alerta); }
 .revisao .sinal ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--suave); }
-.revisao .sinal li span { font-weight: 700; }
+.revisao .sinal li span { font-weight: 600; }
 
 .revisao .relacionados { margin-top: 14px; font-size: 0.9rem; color: var(--suave); }
 .revisao .relacionados h4 {
@@ -201,7 +201,7 @@
 .revisao .acoes { display: flex; gap: 10px; }
 .revisao .botao-aprovar, .revisao .botao-rejeitar {
   flex: 1; padding: 12px; border-radius: 10px; border: 2px solid transparent;
-  font: inherit; font-weight: 800; cursor: pointer;
+  font: inherit; font-weight: 600; cursor: pointer;
 }
 .revisao .botao-aprovar { background: var(--verde); color: var(--branco); }
 .revisao .botao-rejeitar { background: var(--branco); color: var(--alerta); border-color: var(--alerta); }
@@ -225,14 +225,14 @@
 }
 .revisao .revisao-lotes th {
   background: var(--reef); font-size: 0.75rem; text-transform: uppercase;
-  letter-spacing: 0.03em; color: var(--suave); font-weight: 700;
+  letter-spacing: 0.03em; color: var(--suave); font-weight: 600;
 }
 .revisao .botao-pequeno {
   padding: 6px 12px; border-radius: 8px; border: 2px solid var(--verde);
   background: var(--branco); color: var(--verde-escuro); font: inherit;
-  font-weight: 700; cursor: pointer;
+  font-weight: 600; cursor: pointer;
 }
-.revisao .ancorado { color: var(--verde); font-weight: 700; }
+.revisao .ancorado { color: var(--verde); font-weight: 600; }
 
 @media (max-width: 720px) {
   .revisao .revisao-numeros { grid-template-columns: repeat(2, 1fr); }

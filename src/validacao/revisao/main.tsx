@@ -6,7 +6,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import PainelRevisao from './PainelRevisao.js';
-import '@fontsource-variable/manrope';
+import '../../marca/index.js'; // fontes e tokens da marca
 import './estilos/pagina.css';
 
 ReactDOM.createRoot(document.getElementById('raiz')!).render(

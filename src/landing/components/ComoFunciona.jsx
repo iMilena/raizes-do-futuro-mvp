@@ -15,7 +15,7 @@ const ARTES = {
         <path d="M220 80V40" />
         <rect x="185" y="18" width="70" height="26" rx="6" />
       </g>
-      <text x="220" y="36" textAnchor="middle" fill="#7fd99a" fontFamily="JetBrains Mono" fontSize="13">
+      <text x="220" y="36" textAnchor="middle" fill="#7fd99a" style={{ fontFamily: 'var(--rf-fonte)' }} fontSize="13">
         18,6 kg
       </text>
       <g fill="#cfedd9" opacity=".8">
@@ -26,14 +26,14 @@ const ARTES = {
   ),
   detectores: (
     <svg viewBox="0 0 440 130">
-      <g fontFamily="JetBrains Mono" fontSize="11" fill="#cfedd9">
+      <g style={{ fontFamily: 'var(--rf-fonte)' }} fontSize="11" fill="#cfedd9">
         <rect x="120" y="14" width="200" height="104" rx="12" fill="none" stroke="rgba(207,237,217,.25)" />
         <text x="138" y="40">pilha recontada</text>
         <text x="138" y="62">sequência</text>
         <text x="138" y="84">foto (pHash)</text>
         <text x="138" y="106">peso</text>
       </g>
-      <g fill="#7fd99a" fontFamily="JetBrains Mono" fontSize="11" textAnchor="end">
+      <g fill="#7fd99a" style={{ fontFamily: 'var(--rf-fonte)' }} fontSize="11" textAnchor="end">
         <text x="302" y="40">ok</text>
         <text x="302" y="62">ok</text>
         <text x="302" y="84">ok</text>
@@ -47,10 +47,10 @@ const ARTES = {
         <rect x="110" y="30" width="96" height="70" rx="12" stroke="#f3b267" />
         <rect x="234" y="30" width="96" height="70" rx="12" stroke="#7fd99a" />
       </g>
-      <text x="158" y="72" textAnchor="middle" fill="#f3b267" fontFamily="Fraunces Variable, Fraunces" fontSize="18">
+      <text x="158" y="72" textAnchor="middle" fill="#f3b267" style={{ fontFamily: 'var(--rf-fonte)' }} fontSize="18">
         Turismo
       </text>
-      <text x="282" y="72" textAnchor="middle" fill="#7fd99a" fontFamily="Fraunces Variable, Fraunces" fontSize="18">
+      <text x="282" y="72" textAnchor="middle" fill="#7fd99a" style={{ fontFamily: 'var(--rf-fonte)' }} fontSize="18">
         Empresas
       </text>
     </svg>

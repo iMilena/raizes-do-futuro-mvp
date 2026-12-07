@@ -35,12 +35,12 @@
 }
 .pn-stepchip {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--t3);
 }
-/* A frase-título de cada tela, em Fraunces, como no protótipo aprovado. */
+/* A frase-título de cada tela. */
 .pn-shead h1 {
   font-family: var(--fd);
   font-size: clamp(26px, 3.2vw, 40px);
@@ -85,7 +85,7 @@
 .pn-card-t {
   font-family: var(--fu);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.012em;
   margin: 0;
 }
@@ -297,7 +297,7 @@
   display: grid;
   place-items: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   flex: none;
   margin-top: 1px;
 }
@@ -506,7 +506,7 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
   padding: 10px 18px;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .pn-btn:hover { background: var(--accent-h); }
 .pn-btn.ghost {
@@ -576,7 +576,7 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
 .pn-snav .t {
   font-family: var(--fu);
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--foam);
   letter-spacing: -0.012em;
   overflow: hidden;
@@ -616,7 +616,7 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-weight: 700;
+  font-weight: 600;
 }
 .pn-fk.ok { color: var(--ok); }
 .pn-fk.warn { color: var(--warn); }

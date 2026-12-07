@@ -38,7 +38,7 @@
   & .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
   & .btn {
     white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    padding: 16px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none;
+    padding: 16px 24px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none;
     transition: transform .3s var(--ease), background .3s, opacity .3s;
   }
   & .btn:hover { transform: translateY(-2px); }
@@ -80,7 +80,7 @@
     font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 4.6vw, 72px); line-height: 1;
     letter-spacing: -.02em; margin-top: 18px; max-width: 12ch;
   }
-  & .side h1 em { font-style: italic; font-weight: 300; color: var(--mint); }
+  & .side h1 em { font-weight: 400; color: var(--mint); }
   & .side p.lead { margin-top: 18px; font-size: 17px; line-height: 1.65; color: var(--foam); max-width: 44ch; }
   & .promise { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 34px; border-top: 1px solid var(--line); }
   & .promise div { padding: 18px 16px 0 0; }
@@ -128,7 +128,7 @@
   & .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 26px; }
   & .f { display: grid; gap: 8px; align-content: start; }
   & .f.full { grid-column: 1 / -1; }
-  & .f .lbl { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  & .f .lbl { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   & .f .lbl em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; opacity: .8; }
   & .f input,
   & .f select,
@@ -170,7 +170,7 @@
   & .summary .r:last-child { border-bottom: 0; }
   & .summary .r span { color: var(--muted); }
   & .summary .r b { text-align: right; font-weight: 600; }
-  & .summary .edit { color: var(--mint); font-weight: 700; font-size: 13px; }
+  & .summary .edit { color: var(--mint); font-weight: 600; font-size: 13px; }
 
   & .done { text-align: center; padding: 40px 0; }
   & .done .ok {

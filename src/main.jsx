@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import { iniciarIdioma } from './lib/idioma.js';
-import './estilos/fontes.js'; // Fraunces, Manrope e IBM Plex Mono, servidas daqui
+import './marca/index.js'; // fontes e tokens da marca (ver docs/DESIGN-SYSTEM.md)
 
 /* Nem o estado da operação nem o CSS do painel entram aqui.
    `StoreProvider`, `estilos/styles.css` e `estilos/estilos-rastreio.css` são de

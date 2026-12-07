@@ -45,13 +45,12 @@
   --empty-bg:#FAF7EF; --ov-bg:rgba(18,22,20,.5);
   --sh:0 1px 2px rgba(21,36,29,.05),0 8px 24px rgba(21,36,29,.05);
 
-  /* Tipografia. As três famílias são servidas pelo próprio domínio, via
-     @fontsource (ver src/estilos/fontes.js), e não pelo Google Fonts: o nome
-     que o @fontsource registra para as variáveis traz o sufixo "Variable", daí
-     ele vir primeiro na pilha, com a versão estática logo atrás. */
-  --fd:"Fraunces Variable","Fraunces","Iowan Old Style",Georgia,serif;
-  --fu:"Manrope Variable","Manrope","Helvetica Neue",Arial,sans-serif;
-  --fm:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* Tipografia: apelidos das fontes da marca (src/marca/variaveis.css). Código
+     novo usa --rf-fonte e --rf-fonte-mono direto; estes nomes curtos saem
+     quando o painel for migrado. */
+  --fd:var(--rf-fonte);
+  --fu:var(--rf-fonte);
+  --fm:var(--rf-fonte-mono);
   --rs:6px; --rm:10px; --rl:14px;
 }
 

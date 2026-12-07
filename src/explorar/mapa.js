@@ -15,6 +15,7 @@
 --------------------------------------------------------------------------- */
 
 import { traduzir } from '../lib/idioma.js';
+import { fonteCanvas } from '../marca/canvas.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { BARCOS, CICLO, FLUXO_DA_ETAPA, ILHA, L0, LIMITES, POIS, PRAIAS_COM_COLETA } from './dados.js';
@@ -190,7 +191,7 @@ export function criarMapa({ mapaEl, mundoEl, nuvensEl, bordaEl, contadorEl, redu
           }
           fc.save();
           fc.globalAlpha = a * sAlpha;
-          fc.font = `800 ${12 * Math.min(1.4, s)}px "Manrope Variable", Manrope, sans-serif`;
+          fc.font = fonteCanvas(12 * Math.min(1.4, s));
           fc.textAlign = 'left';
           fc.fillStyle = f.col || '#fbf5e3';
           fc.shadowColor = 'rgba(0,0,0,.8)';
