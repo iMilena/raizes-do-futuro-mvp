@@ -1,0 +1,53 @@
+# Checagens de qualidade: rodam em todo PR e em todo push na main.
+# Os mesmos comandos rodam no computador (seção "Testes" do README).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Um push novo no mesmo PR cancela a checagem antiga, que já não vale.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    name: Lint, tipos, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tipos
+        run: npm run checar-tipos
+      - name: Testes de validação
+        run: npm run test:validacao
+      - name: Regras de negócio (reducer)
+        run: npm test -- fluxo
+      - name: Build
+        run: npm run build
+
+  seguranca:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Só o que vai para o site publicado (sem as dependências de
+      # desenvolvimento). Falha com vulnerabilidade alta ou crítica.
+      - name: Dependências do app
+        run: npm audit --omit=dev --audit-level=high
