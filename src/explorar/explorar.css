@@ -10,7 +10,7 @@
 
 @keyframes ex-kb { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1%, .6%); } }
 @keyframes ex-ping { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
-@keyframes ex-wv { to { transform: translateX(-8px); } }
+@keyframes ex-som { 50% { opacity: .35; } }
 @keyframes ex-spin { to { transform: rotate(360deg); } }
 @keyframes ex-ch { to { opacity: 1; transform: none; filter: none; } }
 @keyframes ex-fu { to { opacity: 1; transform: none; } }
@@ -124,24 +124,24 @@
   & .edge .ar { width: 26px; height: 26px; border-radius: 50%; background: var(--dawn); color: var(--bg2); display: grid; place-items: center; }
   & .edge small { display: block; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--dawn); }
 
+  /* Os tamanhos da capa e do cabeçalho seguem o visual aprovado no zoom de 90%
+     do navegador: a palavra e os textos menores deixam a imagem respirar. */
   /* ----------------------------------------------------------- cabeçalho -- */
   & .ex-top {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 900; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-    padding: 18px clamp(16px, 2.4vw, 28px); padding-top: max(18px, env(safe-area-inset-top)); pointer-events: none;
+    /* Logo à esquerda, links à direita. */
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center;
+    padding: 16px clamp(16px, 2.4vw, 28px); padding-top: max(16px, env(safe-area-inset-top)); pointer-events: none;
     background: linear-gradient(180deg, rgba(4, 16, 13, .55), transparent);
   }
   & .ex-top > * { pointer-events: auto; }
-  & .wave-btn { justify-self: start; display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
-  & .wave-btn svg { width: 30px; height: 14px; overflow: visible; }
-  & .wave-btn path { fill: none; stroke: var(--cream); stroke-width: 1.6; stroke-linecap: round; }
-  & .wave-btn.on path { animation: ex-wv 1.4s linear infinite; }
-  & .wave-btn .caps { opacity: .85; }
-  & .logo { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; text-align: center; }
-  & .logo img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .4)); }
-  & .logo b { font-family: var(--rf-fonte-capa); font-weight: 400; font-size: 22px; letter-spacing: .01em; line-height: 1; }
-  & .logo small { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; opacity: .85; }
-  & .h-right { justify-self: end; display: flex; align-items: center; gap: 18px; }
-  & .h-link { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; position: relative; padding: 6px 0; }
+  & .logo { justify-self: start; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  & .logo img { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .4)); }
+  & .logo-txt { display: flex; flex-direction: column; gap: 4px; }
+  & .logo b { font-family: var(--rf-fonte-capa); font-weight: 400; font-size: 20px; letter-spacing: .01em; line-height: 1; white-space: nowrap; }
+  & .logo small { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; opacity: .85; white-space: nowrap; }
+  & .h-right { justify-self: end; display: flex; align-items: center; gap: 24px; }
+  & .h-right .sel-idioma-c, & .h-right .sel-idioma { margin-left: 8px; }
+  & .h-link { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; position: relative; padding: 6px 0; white-space: nowrap; }
   & .h-link::after,
   & .uline::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor;
@@ -157,27 +157,37 @@
   }
   & .capa > * { pointer-events: auto; }
   &:not(.hero) .capa { opacity: 0; transform: scale(1.08); visibility: hidden; transition: opacity .8s, transform 1.6s var(--ease), visibility 0s 1.6s; }
-  & .star { width: 18px; height: 18px; color: var(--dawn); margin-bottom: 22px; }
+  & .star { width: 16px; height: 16px; color: var(--dawn); margin-bottom: 20px; }
   & .star.fade-up { animation: ex-fu 1.2s var(--ease) forwards, ex-spin 18s linear infinite; }
-  & .win { color: var(--dawn); margin-bottom: 26px; font-size: 10px; letter-spacing: .26em; }
+  & .win { color: var(--dawn); margin-bottom: 22px; font-size: 10px; letter-spacing: .26em; }
   & .win b { color: var(--cream); }
-  & .pre { font-size: clamp(12px, 1.2vw, 15px); letter-spacing: .34em; text-transform: uppercase; font-weight: 600; text-shadow: 0 2px 20px rgba(0, 0, 0, .5); }
+  & .pre { font-size: clamp(11px, 1.08vw, 13.5px); letter-spacing: .34em; text-transform: uppercase; font-weight: 600; text-shadow: 0 2px 20px rgba(0, 0, 0, .5); }
   & .capa h1 {
     /* Exceção à Geist: "RAÍZES" e o nome no topo mantêm a letra da capa antiga. */
-    font-family: var(--rf-fonte-capa); font-weight: 300; font-size: clamp(58px, 11.5vw, 168px); letter-spacing: .14em; line-height: 1;
-    margin: 14px 0 0 .14em; text-shadow: 0 6px 40px rgba(0, 0, 0, .35);
+    font-family: var(--rf-fonte-capa); font-weight: 300; font-size: clamp(52px, 10.3vw, 150px); letter-spacing: .14em; line-height: 1;
+    margin: 12px 0 0 .14em; text-shadow: 0 6px 40px rgba(0, 0, 0, .35);
   }
   & .capa h1 span { display: inline-block; opacity: 0; transform: translateY(40%) rotate(4deg); filter: blur(8px); animation: ex-ch 1.3s var(--ease) forwards; }
   & .capa h1 span.espera { animation: none; letter-spacing: inherit; }
-  & .sub { margin-top: 18px; font-family: var(--f-display); font-weight: 400; font-size: clamp(17px, 1.7vw, 22px); text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
+  & .sub { margin-top: 16px; font-family: var(--f-display); font-weight: 400; font-size: clamp(16px, 1.5vw, 20px); text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
   & .explore {
-    margin-top: 34px; position: relative; overflow: hidden; background: var(--cream); color: var(--bg2); padding: 17px 26px;
+    margin-top: 30px; position: relative; overflow: hidden; background: var(--cream); color: var(--bg2); padding: 15px 24px;
     font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; transition: transform .4s var(--ease), box-shadow .4s;
   }
   & .explore:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
   & .explore .l2 { position: absolute; inset: 0; display: grid; place-items: center; background: var(--dawn); transform: translateY(100%); transition: transform .45s var(--ease); }
   & .explore:hover .l2 { transform: none; }
   & .fade-up { opacity: 0; transform: translateY(18px); animation: ex-fu 1.2s var(--ease) forwards; }
+  /* Som ambiente: ícone fixo no canto de baixo à esquerda, na capa e no mapa. */
+  & .som-btn {
+    position: fixed; left: clamp(16px, 2.4vw, 28px); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 800;
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(10px); color: var(--cream);
+    transition: border-color .2s, color .2s;
+  }
+  & .som-btn:hover { border-color: var(--dawn); color: var(--dawn); }
+  & .som-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  & .som-btn.on .onda { animation: ex-som 1.6s ease-in-out infinite; }
   & .silent {
     position: fixed; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 11px; font-weight: 600;
     letter-spacing: .2em; text-transform: uppercase; padding: 8px 0; border-bottom: 1px solid rgba(244, 241, 232, .6);
@@ -226,7 +236,7 @@
   & .zoom button { width: 44px; height: 44px; display: grid; place-items: center; font-size: 18px; border-bottom: 1px solid var(--line); }
   & .zoom button:last-child { border-bottom: 0; }
   & .zoom button:hover { background: rgba(251, 245, 227, .1); }
-  & .stats { position: fixed; left: clamp(16px, 2.4vw, 28px); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 700; display: grid; gap: 10px; }
+  & .stats { position: fixed; left: clamp(16px, 2.4vw, 28px); bottom: calc(max(24px, env(safe-area-inset-bottom)) + 60px); z-index: 700; display: grid; gap: 10px; }
   & .stat { display: flex; align-items: baseline; gap: 10px; text-shadow: 0 1px 12px rgba(0, 0, 0, .8); }
   & .stat b { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1; min-width: 64px; }
   & .stat > span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
@@ -302,11 +312,18 @@
   & .kleg span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); margin-right: 6px; }
   & .kleg span + span::before { background: rgba(244, 241, 232, .3); }
 
+  /* Abaixo disso não cabem todos os links ao lado da logo: saem Trend
+     Detective e Painel, que continuam no site ("Saiba mais"). */
+  @media (max-width: 1020px) {
+    & .h-link.hide-t { display: none; }
+  }
+
   /* -------------------------------------------------------------- celular -- */
   @media (max-width: 760px) {
-    & .ex-top { grid-template-columns: auto 1fr auto; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); }
-    & .wave-btn .caps,
+    & .ex-top { padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); }
     & .h-link.hide-m { display: none; }
+    & .h-right { gap: 16px; }
+    & .som-btn { left: 12px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 66px); }
     & .logo b { font-size: 18px; }
     & .logo img { width: 24px; height: 24px; }
     & .place-chip { top: 86px; }
@@ -339,6 +356,19 @@
     & .capa h1 { letter-spacing: .08em; margin-left: .08em; }
     & .zoomed-out .mk-lbl { opacity: 0; }
     & .win { font-size: 9px; letter-spacing: .2em; line-height: 1.7; max-width: 280px; }
+  }
+  /* Celular estreito: o nome fica sem a linha de baixo para não encostar
+     nos links. */
+  @media (max-width: 420px) {
+    & .logo small { display: none; }
+    & .ex-top { gap: 12px; }
+    & .logo { gap: 8px; }
+    & .logo b { font-size: 16px; }
+    & .h-right { gap: 12px; }
+    & .h-link { letter-spacing: .1em; }
+  }
+  @media (max-width: 350px) {
+    & .logo-txt { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     & *,
