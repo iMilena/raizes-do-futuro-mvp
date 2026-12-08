@@ -1,5 +1,7 @@
 /* ============================================================================
    O shell do painel: lateral, barra do topo, palco e rodapé.
+   A lateral pode ser recolhida (só ícones) no computador; o estado fica no
+   navegador (PainelApp.jsx, `rf-menu-recolhido`).
 
    A lateral não é uma lista de links. As nove telas são uma sequência real do
    ciclo (resíduo, coleta, validação, conferência, mercado, cofre, cadastro,
@@ -10,8 +12,9 @@
 
 .pn-app {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns 0.2s ease;
 }
 
 /* ------------------------------------------------------------- lateral --- */
@@ -29,53 +32,55 @@
 
 .pn-brand {
   display: flex;
-  gap: 12px;
+  gap: var(--rf-espaco-3);
   align-items: center;
-  padding: 20px 20px 18px;
+  height: 64px;
+  padding: 0 var(--rf-espaco-3) 0 var(--rf-espaco-4);
   border-bottom: 1px solid var(--line);
 }
-.pn-seal {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--seal-bg);
-  border: 1px solid var(--line-2);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.pn-seal img { width: 26px; height: 26px; object-fit: contain; display: block; }
+/* O símbolo da logo sozinho, sem círculo nem placa em volta (regra da marca). */
+.pn-seal { flex: none; display: grid; place-items: center; }
+.pn-seal img { width: 28px; height: 28px; object-fit: contain; display: block; }
 .pn-brand-name {
-  font-family: var(--fu);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--rf-peso-forte);
+  font-size: var(--rf-tamanho-corpo-pequeno);
+  line-height: 1.2;
   margin: 0;
   color: var(--t1);
+  white-space: nowrap;
+  overflow: hidden;
 }
-.pn-brand-sub {
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--t4);
-  text-transform: uppercase;
-  margin: 3px 0 0;
+.pn-recolher {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--rm);
+  background: none;
+  color: var(--t3);
+  cursor: pointer;
 }
+.pn-recolher:hover { background: var(--tide); border-color: var(--line); color: var(--t1); }
+.pn-recolher .ic { width: 16px; height: 16px; }
 
 .pn-journey {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 14px 10px;
+  overflow-x: hidden;
+  padding: var(--rf-espaco-2) var(--rf-espaco-3) var(--rf-espaco-3);
 }
-.pn-jgrupo { margin-top: 14px; }
+.pn-jgrupo { margin-top: var(--rf-espaco-4); }
 .pn-jgroup {
-  padding: 0 10px 6px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  padding: 0 var(--rf-espaco-2) var(--rf-espaco-1);
+  font-size: var(--rf-tamanho-legenda);
+  font-weight: var(--rf-peso-medio);
   color: var(--t3);
+  white-space: nowrap;
 }
 .pn-jlist { margin: 0; padding: 0; list-style: none; }
 .pn-jitem { position: relative; }
@@ -88,16 +93,17 @@
   border: 0;
   text-align: left;
   cursor: pointer;
-  padding: 9px 10px;
-  border-radius: 10px;
+  padding: var(--rf-espaco-2);
+  border-radius: var(--rm);
   color: var(--t2);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--rf-tamanho-corpo-pequeno);
+  font-weight: var(--rf-peso-medio);
+  white-space: nowrap;
   position: relative;
   transition: background 0.15s, color 0.15s;
 }
-.pn-jbtn .ic { width: 18px; height: 18px; flex: 0 0 18px; }
+.pn-jbtn .ic { width: 16px; height: 16px; flex: 0 0 16px; }
 .pn-jbtn:hover { background: var(--tide); color: var(--t1); }
 .pn-jlabel { flex: 1; min-width: 0; }
 /* Item ativo: um dos lugares do verde da marca. */
@@ -106,7 +112,7 @@
 .pn-jbtn[aria-current="page"]::before {
   content: "";
   position: absolute;
-  left: -14px;
+  left: calc(-1 * var(--rf-espaco-3));
   top: 8px;
   bottom: 8px;
   width: 3px;
@@ -115,12 +121,13 @@
 }
 .pn-jbadge {
   margin-left: auto;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--rf-tamanho-legenda);
+  font-weight: var(--rf-peso-medio);
+  font-variant-numeric: tabular-nums;
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: var(--rs);
   display: grid;
   place-items: center;
   background: var(--gold-soft);
@@ -146,14 +153,14 @@
   background: none;
   font: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--t3);
   cursor: pointer;
 }
 .pn-seg button[aria-pressed="true"] { background: var(--deep); color: var(--t1); box-shadow: var(--sh); }
 
 .pn-crumb { margin: 0; font-size: 13px; color: var(--t3); white-space: nowrap; }
-.pn-crumb b { color: var(--t1); font-weight: 700; }
+.pn-crumb b { color: var(--t1); font-weight: 600; }
 
 /* subabas de "Famílias e carteiras" */
 .pn-subabas {
@@ -172,7 +179,7 @@
   background: none;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--t3);
   padding: 8px 14px;
   border-radius: 9px;
@@ -199,31 +206,20 @@
 .pn-tip.on { opacity: 1; }
 .pn-tip b { display: block; font-size: 13.5px; }
 
-.pn-netfoot { border-top: 1px solid var(--line); padding: 14px 20px 16px; }
-.pn-netline {
+/* Status da rede, no pé da lateral. */
+.pn-netfoot {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--foam);
-  font-weight: 600;
+  gap: var(--rf-espaco-3);
+  border-top: 1px solid var(--line);
+  padding: var(--rf-espaco-4);
 }
-.pn-netnote { font-size: 10.5px; color: var(--t4); margin: 5px 0 0; line-height: 1.45; }
-
-/* Ponto de rede ativa: o quarto e último lugar do verde da marca. */
-.pn-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--accent-ink);
-  animation: pn-pulse 2.6s infinite;
-}
-@keyframes pn-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-ink) 48%, transparent); }
-  70% { box-shadow: 0 0 0 7px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
+.pn-net-txt { min-width: 0; white-space: nowrap; }
+.pn-net-txt b { display: block; font-size: var(--rf-tamanho-legenda); font-weight: var(--rf-peso-medio); color: var(--t1); }
+.pn-net-txt small { display: block; font-size: var(--rf-tamanho-legenda); color: var(--t3); font-variant-numeric: tabular-nums; }
+/* Ponto de rede ativa: um dos lugares do verde da marca. Parado: ponto que
+   pulsa chama o olho o tempo todo para uma informação que não muda. */
+.pn-ponto { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--accent-ink); }
 
 /* ---------------------------------------------------------- barra topo --- */
 .pn-main { min-width: 0; display: flex; flex-direction: column; }
@@ -241,15 +237,13 @@
 }
 .pn-ctx { min-width: 0; }
 .pn-ctx .eyebrow {
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
 }
 .pn-ctx .now {
   font-family: var(--fu);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.2;
   white-space: nowrap;
@@ -264,7 +258,7 @@
   width: 100%;
   background: var(--deep);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--rm);
   padding: 8px 14px 8px 34px;
   font: inherit;
   font-size: 12.5px;
@@ -290,7 +284,7 @@
   background: var(--deep);
   border: 1px solid var(--line);
   color: var(--t2);
-  border-radius: 999px;
+  border-radius: var(--rm);
   padding: 7px 13px;
   font: inherit;
   font-size: 12px;
@@ -315,31 +309,13 @@
   background: var(--warn);
   color: var(--abyss);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   display: grid;
   place-items: center;
   font-family: var(--fm);
   border: 2px solid var(--abyss);
 }
 
-.pn-netpill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--tide);
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  padding: 6px 13px;
-  flex: none;
-}
-.pn-netpill b {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--foam);
-  display: block;
-}
-.pn-netpill span { font-size: 10px; color: var(--t4); }
 
 /* O botão de menu só existe quando a lateral vira stepper, abaixo de 900px. */
 .pn-menu-btn { display: none; }
@@ -347,32 +323,48 @@
 /* -------------------------------------------------------------- palco --- */
 .pn-stage {
   padding: 26px 28px 8px;
-  max-width: 1180px;
+  max-width: 1400px;
   width: 100%;
 }
 .pn-screen { display: flex; flex-direction: column; gap: 22px; }
 .pn-screen > * { min-width: 0; }
 
+/* Só os botões de exportar e de configurações. A margem e a linha são zeradas
+   porque a regra antiga de `footer` (estilos/styles.css) põe as duas. */
 .pn-footer {
-  border-top: 1px solid var(--line);
-  margin-top: 30px;
-  padding: 20px 28px 30px;
+  margin-top: 0;
+  border-top: 0;
+  padding: var(--rf-espaco-8) 0 30px;
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 14px;
   align-items: center;
-  justify-content: space-between;
-}
-.pn-footer p { font-size: 11.5px; color: var(--t4); line-height: 1.6; margin: 0; }
-.pn-footer b { color: var(--t2); font-weight: 600; }
-.pn-footer-logos { display: flex; align-items: center; gap: 14px; }
-.pn-footer-logos img {
-  height: 20px;
-  width: auto;
-  opacity: 0.6;
-  filter: grayscale(1);
+  justify-content: flex-end;
 }
 .pn-fbtns { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+
+/* ------------------------------------------------- lateral recolhida --- */
+/* Só no computador: abaixo de 900px a lateral já vira gaveta. Recolhida, ela
+   mostra só os ícones; o nome de cada tela aparece ao passar o mouse (title). */
+@media (min-width: 901px) {
+  .menu-recolhido.pn-app { grid-template-columns: 64px minmax(0, 1fr); }
+  .menu-recolhido .pn-brand { flex-direction: column; justify-content: center; gap: var(--rf-espaco-2); height: auto; padding: var(--rf-espaco-3) 0; }
+  .menu-recolhido .pn-brand-name,
+  .menu-recolhido .pn-jgroup,
+  .menu-recolhido .pn-jlabel,
+  .menu-recolhido .pn-net-txt { display: none; }
+  .menu-recolhido .pn-journey { padding: var(--rf-espaco-2); }
+  .menu-recolhido .pn-jgrupo + .pn-jgrupo { border-top: 1px solid var(--line); padding-top: var(--rf-espaco-2); margin-top: var(--rf-espaco-2); }
+  .menu-recolhido .pn-jgrupo:first-child { margin-top: 0; }
+  .menu-recolhido .pn-jbtn { justify-content: center; padding: var(--rf-espaco-3) 0; }
+  .menu-recolhido .pn-jbtn[aria-current="page"]::before { left: calc(-1 * var(--rf-espaco-2)); }
+  .menu-recolhido .pn-jbadge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; }
+  .menu-recolhido .pn-netfoot { justify-content: center; padding: var(--rf-espaco-4) 0; }
+}
+@media (max-width: 900px) {
+  .pn-recolher { display: none; }
+}
 
 /* ---------------------------------------------------------- responsivo --- */
 /* Entre 900 e 1200 a lateral ainda ocupa 272px e a barra do topo tem de caber
@@ -416,15 +408,13 @@
   .pn-topbar { padding: 10px 16px; flex-wrap: wrap; }
   .pn-search { order: 5; max-width: none; flex-basis: 100%; }
   .pn-stage { padding: 20px 16px 8px; }
-  .pn-footer { padding: 18px 16px 28px; }
+  .pn-footer { padding: var(--rf-espaco-6) 0 28px; }
 }
 
 @media (max-width: 620px) {
   .pn-crumb-g { display: none; }
   .pn-seg button { padding: 7px 9px; font-size: 12px; }
   .pn-tbtn .rotulo-longo { display: none; }
-  .pn-netpill { padding: 6px 10px; }
-  .pn-netpill span { display: none; }
 }
 
 /* ------------------------------------------- controles herdados do topo --- */
@@ -435,6 +425,8 @@
 .painel-raizes .busca-campo {
   background: var(--deep);
   border-color: var(--line);
+  border-radius: var(--rm);
+  box-shadow: none;
   color: var(--t1);
 }
 .painel-raizes .busca-campo::placeholder { color: var(--t3); }
@@ -447,8 +439,24 @@
 .painel-raizes .painel-config > summary {
   background: var(--deep);
   border-color: var(--line);
+  border-radius: var(--rm);
+  box-shadow: none;
   color: var(--t1);
 }
+/* O contador do sino era terracota, que a marca tira da interface. */
+.painel-raizes .sino-conta { background: var(--warn); color: var(--abyss); border-radius: var(--rs); }
+/* O seletor PT/EN/ES do site é verde-escuro, feito para a capa. No painel ele
+   segue o tema, como os outros controles do topo. */
+.painel-raizes .sel-idioma {
+  background: var(--deep);
+  border-color: var(--line);
+  border-radius: var(--rm);
+  backdrop-filter: none;
+  font-size: var(--rf-tamanho-legenda);
+}
+.painel-raizes .sel-idioma button { min-height: 30px; min-width: 34px; border-radius: var(--rs); color: var(--t3); letter-spacing: 0; }
+.painel-raizes .sel-idioma button:hover { background: var(--tide); color: var(--t1); }
+.painel-raizes .sel-idioma button[aria-pressed="true"] { background: var(--tide); color: var(--t1); }
 .painel-raizes .perfil b { color: var(--t1); }
 .painel-raizes .perfil small { color: var(--t3); }
 .painel-raizes .painel-config > summary:hover,
@@ -462,10 +470,13 @@
   color: var(--t1);
 }
 /* O caminho não encolhe; quem cede espaço é a busca, que desce para a própria
-   linha antes de a barra passar da largura da tela. */
+   linha antes de a barra passar da largura da tela. Com nomes de tela longos
+   ("Famílias / Famílias e carteiras") a barra precisa de ~1620px numa linha
+   só. A quebra fica ligada sempre: se algo não couber, desce de linha em vez
+   de empurrar a página para o lado. */
 .pn-ctx { flex: none; }
-@media (max-width: 1520px) {
-  .pn-topbar { flex-wrap: wrap; }
+.pn-topbar { flex-wrap: wrap; }
+@media (max-width: 1720px) {
   .pn-topbar .busca-global { order: 5; flex-basis: 100%; max-width: none; }
 }
 

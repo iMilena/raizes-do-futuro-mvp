@@ -12,7 +12,7 @@ O que este modelo faz e o que não faz:
   calibrada e sem referência de escala não sustenta peso em auditoria, e essa
   decisão é de projeto, não limitação temporária
 
-O que o app faz com a sugestão está em [../VALIDACAO.md](../VALIDACAO.md).
+O que o app faz com a sugestão está em [../docs/VALIDACAO.md](../docs/VALIDACAO.md).
 
 ## Preparar o ambiente
 
@@ -154,7 +154,7 @@ azul, material molhado).
 1. Junte as fotos em `dados/boipeba/<classe>/`. O app de campo já entrega
    assim: **Minhas coletas → Exportar para a coordenação** gera um ZIP que,
    descompactado dentro de `modelo/dados/`, põe cada foto na pasta certa (ver
-   "Exportar as coletas" em [../VALIDACAO.md](../VALIDACAO.md)). A fonte mais
+   "Exportar as coletas" em [../docs/VALIDACAO.md](../docs/VALIDACAO.md)). A fonte mais
    valiosa é o que os catadores **corrigiram**: a coluna
    `corrigido_pelo_catador` da planilha marca as fotos que o modelo errou, com o
    rótulo certo dado por quem estava lá.

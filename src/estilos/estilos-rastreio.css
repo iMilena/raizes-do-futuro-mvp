@@ -17,7 +17,7 @@
 .ancorado b { color: #0f7a6c; }
 .ancorado .tag { margin-left: 6px; }
 .ancorado .hash { margin-top: 2px; }
-.ancorado a { color: #0f7a6c; font-weight: 800; font-size: 12px; }
+.ancorado a { color: #0f7a6c; font-weight: 600; font-size: 12px; }
 .nao-ancorado {
   margin-top: 8px; padding: 8px 11px; border-radius: 12px;
   background: var(--areia, #f7f4ec); border-left: 3px solid var(--borda, #e2e8e0); line-height: 1.45;
@@ -28,7 +28,7 @@
 .etiqueta { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
 .etiqueta-qr { text-align: center; flex: 0 0 auto; }
 .etiqueta-codigo {
-  font-family: Consolas, monospace; font-weight: 900; font-size: 16px;
+  font-family: var(--rf-fonte-mono); font-weight: 600; font-size: 16px;
   letter-spacing: 2px; margin-top: 6px; color: var(--verde-escuro, #0d5530);
 }
 .etiqueta-texto { flex: 1; min-width: 240px; }
@@ -66,7 +66,7 @@
 .rastreio-corpo { padding: 16px 14px 44px; }
 .rastreio-cabeca { border-top: 4px solid var(--verde, #1b7a43); text-align: center; }
 .rastreio-codigo {
-  font-family: Consolas, monospace; font-size: 12px; font-weight: 900;
+  font-family: var(--rf-fonte-mono); font-size: 12px; font-weight: 600;
   letter-spacing: 3px; color: var(--cinza, #66756b);
 }
 .rastreio-qr { margin-top: 18px; }

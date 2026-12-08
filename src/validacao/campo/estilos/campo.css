@@ -40,7 +40,7 @@ html, body {
   height: 100%;
   background: var(--areia);
   color: var(--tinta);
-  font-family: 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif;
+  font-family: var(--rf-fonte);
   /* 18px de base: o padrão de 16 é pequeno demais para ler no sol. */
   font-size: 18px;
   -webkit-text-size-adjust: 100%;
@@ -75,7 +75,7 @@ html, body {
 .campo-topo h1 {
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.01em;
 }
 
@@ -92,7 +92,7 @@ html, body {
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bolinha {
@@ -117,7 +117,7 @@ html, body {
 .campo-pergunta {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
 }
 
@@ -153,7 +153,7 @@ html, body {
   border-radius: 16px;
   font: inherit;
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
   /* Sem realce azul do toque e sem seleção acidental de texto ao arrastar. */
   -webkit-tap-highlight-color: transparent;
@@ -198,7 +198,7 @@ html, body {
   color: var(--verde-escuro);
   font: inherit;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   padding: 0 4px;
   cursor: pointer;
@@ -247,7 +247,7 @@ html, body {
   background: var(--branco);
   font: inherit;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--tinta);
   cursor: pointer;
   touch-action: manipulation;
@@ -276,7 +276,7 @@ html, body {
 
 .sugestao .confianca {
   margin-left: auto;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1.1rem;
 }
 
@@ -297,13 +297,13 @@ html, body {
   background: var(--branco);
   border: 3px solid var(--verde);
   font-size: 3.2rem;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .peso-visor .unidade {
   font-size: 1.3rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #3d5147;
 }
 
@@ -322,7 +322,7 @@ html, body {
   background: var(--branco);
   font: inherit;
   font-size: 1.7rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--tinta);
   cursor: pointer;
   touch-action: manipulation;
@@ -352,7 +352,7 @@ html, body {
   font-size: 1.1rem;
 }
 
-.resumo-linha b { font-weight: 800; }
+.resumo-linha b { font-weight: 600; }
 
 .sucesso {
   display: flex;
@@ -380,7 +380,7 @@ html, body {
   line-height: 1.35;
 }
 
-.aviso b { font-weight: 800; }
+.aviso b { font-weight: 600; }
 
 /* ----------------------------------------------------------------- fila --- */
 
@@ -401,13 +401,13 @@ html, body {
 .fila-caixa .numero {
   display: block;
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
 }
 
 .fila-caixa .rotulo {
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #3d5147;
 }
 

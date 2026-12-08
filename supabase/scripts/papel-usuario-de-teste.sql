@@ -11,7 +11,7 @@
 -- Por que `signatario = null`: este usuário serve para a suíte abrir sessão, não
 -- para assinar no cofre. Dar a ele 'viva' criaria DUAS linhas com o mesmo
 -- signatário, e aí o 2-de-3 voltaria a poder ser cumprido por uma organização só
--- — exatamente a falha que a consulta de conferência do IMPLANTACAO.md procura.
+-- — exatamente a falha que a consulta de conferência do docs/IMPLANTACAO.md procura.
 -- Com null ele lê e valida, e continua sem poder assinar.
 -- ===========================================================================
 

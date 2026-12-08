@@ -4,7 +4,7 @@
    Aninhada sob `.af`, como a landing (`.lp`) e o contato (`.ct`): as classes
    do modelo são genéricas e o painel mora no mesmo aplicativo. Cores e fontes
    vêm de `src/estilos/site.css` (`.rf-site`). O título do topo usa o mesmo
-   desenho dos outros títulos do site (Fraunces 400, destaque em itálico leve),
+   desenho dos outros títulos do site (Geist, destaque em peso mais leve),
    e não o 800 do modelo, para a página não destoar da capa do site.
 
    Texto base em 16 px e alvos de toque de 44 px no mínimo: a página é lida por
@@ -42,12 +42,12 @@
     font-family: var(--f-display); font-weight: 400; font-size: clamp(32px, 4.6vw, 60px); line-height: 1.04;
     letter-spacing: -.02em; margin-top: 16px; max-width: 16ch;
   }
-  & h2.h em { font-style: italic; font-weight: 300; color: var(--mint); }
+  & h2.h em { font-weight: 400; color: var(--mint); }
   & .lead { margin-top: 18px; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.65; color: var(--muted); max-width: 58ch; }
 
   & .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 24px; border-radius: 999px;
-    font-weight: 800; font-size: 15px; text-decoration: none; min-height: 52px; white-space: nowrap;
+    font-weight: 600; font-size: 15px; text-decoration: none; min-height: 52px; white-space: nowrap;
     transition: transform .35s var(--ease), background .3s, border-color .3s;
   }
   & .btn:hover { transform: translateY(-2px); }
@@ -92,18 +92,18 @@
     display: inline-flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid var(--line);
     background: rgba(4, 16, 13, .55); font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
   }
-  & .badge b { background: var(--mint); color: var(--bg0); padding: 6px 12px; border-radius: 999px; font-family: var(--f-body); font-weight: 800; letter-spacing: .1em; }
+  & .badge b { background: var(--mint); color: var(--bg0); padding: 6px 12px; border-radius: 999px; font-family: var(--f-body); font-weight: 600; letter-spacing: .1em; }
   & .hero h1 {
     font-family: var(--f-display); font-weight: 400; font-size: clamp(42px, 6.2vw, 92px); line-height: .98;
     letter-spacing: -.02em; margin-top: 24px;
   }
-  & .hero h1 em { font-style: italic; font-weight: 300; color: var(--mint); }
+  & .hero h1 em { font-weight: 400; color: var(--mint); }
   & .hero p.sub { margin-top: 22px; max-width: 30em; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.6; color: var(--foam); }
   & .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
   & .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
   & .chip {
     display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
-    font-size: 14px; font-weight: 700; color: var(--foam);
+    font-size: 14px; font-weight: 600; color: var(--foam);
   }
   & .chip svg { width: 16px; height: 16px; stroke: var(--mint); fill: none; stroke-width: 2; }
   & .aviso { margin-top: 18px; font-size: 14px; line-height: 1.55; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; max-width: 34em; }
@@ -146,7 +146,7 @@
   & .inst { background: var(--bg1); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
   & .tabs { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; border: 1px solid var(--line); margin-top: 36px; flex-wrap: wrap; }
   & .tabs button {
-    font: inherit; border: 0; background: none; cursor: pointer; padding: 11px 18px; border-radius: 999px; font-weight: 800;
+    font: inherit; border: 0; background: none; cursor: pointer; padding: 11px 18px; border-radius: 999px; font-weight: 600;
     font-size: 15px; color: var(--muted); min-height: 44px;
   }
   & .tabs button[aria-selected="true"] { background: var(--mint); color: var(--bg0); }
@@ -155,7 +155,7 @@
   & .passos li::before { content: counter(p, decimal-leading-zero); font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; color: var(--mint); }
   & .passos b { display: block; font-size: 17px; margin-top: 12px; }
   & .passos span { display: block; margin-top: 8px; font-size: 16px; line-height: 1.55; color: var(--muted); }
-  & .passos kbd { font-family: var(--f-body); font-weight: 800; color: var(--foam); background: rgba(207, 237, 217, .1); padding: 2px 8px; border-radius: 8px; }
+  & .passos kbd { font-family: var(--f-body); font-weight: 600; color: var(--foam); background: rgba(207, 237, 217, .1); padding: 2px 8px; border-radius: 8px; }
   & .dl { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; align-items: center; }
   & .dl small { color: var(--muted); font-size: 14px; }
   & .dl .endereco { color: var(--foam); font-family: var(--f-mono); font-size: 13px; }
@@ -197,7 +197,7 @@
   & .faq details { border-bottom: 1px solid var(--line); }
   & .faq summary {
     list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px;
-    padding: 24px 0; font-size: 18px; font-weight: 700; min-height: 44px;
+    padding: 24px 0; font-size: 18px; font-weight: 600; min-height: 44px;
   }
   & .faq summary::-webkit-details-marker { display: none; }
   & .faq summary::after { content: "+"; font-family: var(--f-mono); font-size: 22px; color: var(--mint); transition: transform .3s; }

@@ -15,6 +15,7 @@
 --------------------------------------------------------------------------- */
 
 import { traduzir } from '../lib/idioma.js';
+import { fonteCanvas } from '../marca/canvas.js';
 import { L0, FLUXOS } from './dados.js';
 import { SKIN, SHIRT, coin, drawCart, lerp, person, rnd, rr, sack, trash, zone } from './desenho.js';
 
@@ -161,7 +162,7 @@ export function cenaPesagem(m, ll) {
     c.fill();
     const aceso = t > 3 && t < 10.5;
     c.fillStyle = aceso ? '#7fd99a' : '#40584f';
-    c.font = '800 4.6px "Manrope Variable", Manrope, sans-serif';
+    c.font = fonteCanvas(4.6);
     c.textAlign = 'center';
     c.fillText(aceso ? '12,4' : '0,0', 7, -14.3);
     c.restore();
@@ -418,7 +419,7 @@ export function desenharFluxos(m, c, z, alpha, tempo, hi) {
     }
     if (z < 15.2) {
       const meio = bp(q, 0.5);
-      c.font = '800 10px "Manrope Variable", Manrope, sans-serif';
+      c.font = fonteCanvas(10);
       c.textAlign = 'center';
       c.fillStyle = `rgba(${f.col},1)`;
       c.shadowColor = 'rgba(0,0,0,.9)';

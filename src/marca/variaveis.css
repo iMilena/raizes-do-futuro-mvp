@@ -1,0 +1,159 @@
+/* Variáveis da marca: cores, fontes, tamanhos, espaços, raios e sombras usados
+   em todas as telas. Regras de uso em docs/DESIGN-SYSTEM.md. */
+
+/* Tema claro (padrão) */
+:root,
+.rf-claro {
+  /* Cores da logo, iguais nos dois temas */
+  --rf-marca-floresta: #2a603d;
+  --rf-marca-folha: #5c9951;
+  --rf-marca-terracota: #c45b28;
+  --rf-marca-sol: #fccb5c;
+  --rf-marca-creme: #fbf8f1;
+  --rf-marca-branco: #ffffff;
+  --rf-marca-tinta: #16241c;
+  --rf-marca-noite: #0b1f16;
+
+  /* Fundos */
+  --rf-fundo: #fbf8f1;
+  --rf-fundo-alt: #f2eee3;
+  --rf-superficie: #ffffff;
+
+  /* Texto */
+  --rf-texto: #16241c;
+  --rf-texto-suave: #4b5b51;
+
+  /* Linhas */
+  --rf-linha: #e4dfd2;
+  --rf-linha-controle: #76847a;
+
+  /* Ação */
+  --rf-acao: #2a603d;
+  --rf-acao-hover: #224f32;
+  --rf-acao-texto: #ffffff;
+  --rf-acao-suave: #e4eee1;
+  --rf-foco: #2a603d;
+
+  /* Estados */
+  --rf-estado-sucesso: #2f7a4f;
+  --rf-estado-atencao: #8a5b08;
+  --rf-estado-erro: #b3263a;
+
+  /* Gráficos */
+  --rf-grafico-renda: #2a603d;
+  --rf-grafico-infancia: #c45b28;
+  --rf-grafico-operacao: #6b7a70;
+
+  /* Sombras */
+  --rf-sombra-cartao: 0 1px 2px rgba(22, 36, 28, 0.06), 0 8px 24px rgba(22, 36, 28, 0.06);
+  --rf-sombra-flutuante: 0 4px 12px rgba(22, 36, 28, 0.08), 0 24px 56px rgba(22, 36, 28, 0.14);
+  --rf-brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Fontes, tamanhos, espaços e raios (iguais nos dois temas) */
+:root {
+  --rf-fonte: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rf-fonte-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Só na capa do site (Explorar): a palavra "RAÍZES" e o nome no topo. */
+  --rf-fonte-capa: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+
+  --rf-tamanho-capa: 64px;
+  --rf-tamanho-titulo-1: 48px;
+  --rf-tamanho-titulo-2: 32px;
+  --rf-tamanho-titulo-3: 24px;
+  --rf-tamanho-subtitulo: 20px;
+  --rf-tamanho-corpo-campo: 18px;
+  --rf-tamanho-corpo: 16px;
+  --rf-tamanho-corpo-pequeno: 14px;
+  --rf-tamanho-rotulo: 14px;
+  --rf-tamanho-legenda: 12px;
+  --rf-tamanho-numero: 32px;
+
+  --rf-peso-normal: 400;
+  --rf-peso-medio: 500;
+  --rf-peso-forte: 600;
+
+  --rf-espaco-1: 4px;
+  --rf-espaco-2: 8px;
+  --rf-espaco-3: 12px;
+  --rf-espaco-4: 16px;
+  --rf-espaco-6: 24px;
+  --rf-espaco-8: 32px;
+  --rf-espaco-12: 48px;
+  --rf-espaco-16: 64px;
+
+  --rf-raio-pequeno: 4px;
+  --rf-raio-medio: 6px;
+  --rf-raio-grande: 8px;
+  --rf-raio-pilula: 999px;
+
+  --rf-alvo-toque: 48px;
+  --rf-alvo-toque-campo: 72px;
+}
+
+/* Tema escuro: escolhido no painel ou marcado com .rf-escuro */
+:root[data-theme='dark'],
+.rf-escuro {
+  --rf-fundo: #0b1f16;
+  --rf-fundo-alt: #183526;
+  --rf-superficie: #12291e;
+  --rf-texto: #f2efe6;
+  --rf-texto-suave: #b3c2b8;
+  --rf-linha: #234332;
+  --rf-linha-controle: #6f9079;
+  --rf-acao: #8fc985;
+  --rf-acao-hover: #a6d69d;
+  --rf-acao-texto: #0b1f16;
+  --rf-acao-suave: #1c3a29;
+  --rf-foco: #8fc985;
+  --rf-estado-sucesso: #6fcf8e;
+  --rf-estado-atencao: #f0a94f;
+  --rf-estado-erro: #f2848f;
+  --rf-grafico-renda: #8fc985;
+  --rf-grafico-infancia: #e58a5c;
+  --rf-grafico-operacao: #9fb0a5;
+  --rf-sombra-cartao: none;
+  --rf-sombra-flutuante: 0 24px 56px rgba(0, 0, 0, 0.5);
+  --rf-brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Tema escuro: seguindo o sistema, quando ninguém escolheu um tema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --rf-fundo: #0b1f16;
+    --rf-fundo-alt: #183526;
+    --rf-superficie: #12291e;
+    --rf-texto: #f2efe6;
+    --rf-texto-suave: #b3c2b8;
+    --rf-linha: #234332;
+    --rf-linha-controle: #6f9079;
+    --rf-acao: #8fc985;
+    --rf-acao-hover: #a6d69d;
+    --rf-acao-texto: #0b1f16;
+    --rf-acao-suave: #1c3a29;
+    --rf-foco: #8fc985;
+    --rf-estado-sucesso: #6fcf8e;
+    --rf-estado-atencao: #f0a94f;
+    --rf-estado-erro: #f2848f;
+    --rf-grafico-renda: #8fc985;
+    --rf-grafico-infancia: #e58a5c;
+    --rf-grafico-operacao: #9fb0a5;
+    --rf-sombra-cartao: none;
+    --rf-sombra-flutuante: 0 24px 56px rgba(0, 0, 0, 0.5);
+    --rf-brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* Ajustes do padrão do navegador: negrito em 600 e ênfase sem itálico */
+:root {
+  font-synthesis: none;
+}
+
+:where(b, strong, th, h1, h2, h3, h4, h5, h6) {
+  font-weight: var(--rf-peso-forte);
+}
+
+:where(em, i, cite, dfn) {
+  font-style: normal;
+  font-weight: var(--rf-peso-medio);
+}

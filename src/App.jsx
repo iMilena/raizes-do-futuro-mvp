@@ -41,7 +41,7 @@ function Abrindo() {
       style={{
         padding: '40px 20px',
         textAlign: 'center',
-        font: '14px/1.6 system-ui, sans-serif',
+        font: '14px/1.6 var(--rf-fonte)',
         color: '#667',
       }}
     >

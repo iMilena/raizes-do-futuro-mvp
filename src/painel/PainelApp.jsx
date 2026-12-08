@@ -48,7 +48,7 @@ const Validacao = lazy(() => import('../views/Validacao.jsx'));
 /* Do módulo de Validação de Coleta. É TSX no meio do JSX, e o Vite não se
    incomoda: o que muda é só o carregador. Mora em src/validacao/ porque também
    é servido como página própria (revisao.html), para a coordenação que prefere
-   abrir direto. Ver VALIDACAO.md. */
+   abrir direto. Ver docs/VALIDACAO.md. */
 const Conferencia = lazy(() => import('../validacao/revisao/PainelRevisao.tsx'));
 const Mercado = lazy(() => import('../views/Mercado.jsx'));
 const Fundo = lazy(() => import('../views/Fundo.jsx'));
@@ -395,6 +395,8 @@ function NavJornada({ tab, setTab }) {
 }
 
 /* ------------------------------------------------------------ painel ---- */
+const CHAVE_MENU_RECOLHIDO = 'rf-menu-recolhido';
+
 function Painel({ tab, setTab }) {
   const { state, dispatch, recusadas: recusadasApp, listaRecusadas: listaRecusadasApp } = useStore();
   const { t } = useIdioma();
@@ -403,6 +405,14 @@ function Painel({ tab, setTab }) {
   const [tourIdx, setTourIdx] = useState(0);
   const [gravando, setGravando] = useState(false);
   const [menuAberto, setMenuAberto] = useState(false);
+  /* Menu lateral recolhido (só ícones), lembrado entre visitas. Vale no
+     computador; no celular o menu já é uma gaveta. */
+  const [recolhido, setRecolhido] = useState(() => {
+    try { return localStorage.getItem(CHAVE_MENU_RECOLHIDO) === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(CHAVE_MENU_RECOLHIDO, recolhido ? '1' : '0'); } catch { /* navegador sem armazenamento */ }
+  }, [recolhido]);
 
   // trocar de etapa sempre começa do topo da tela
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setMenuAberto(false); }, [tab]);
@@ -458,17 +468,24 @@ function Painel({ tab, setTab }) {
   const telaAtual = TELAS.find(x => x.id === telaDe(tab)) || TELAS[0];
 
   return (
-    <div className={'painel-raizes pn-app modo-' + modo + (menuAberto ? ' menu-aberto' : '')}>
+    <div className={'painel-raizes pn-app modo-' + modo + (menuAberto ? ' menu-aberto' : '') + (recolhido ? ' menu-recolhido' : '')}>
       <SpriteIcones />
       <aside className="pn-rail">
         <div className="pn-brand">
           <span className="pn-seal" aria-hidden="true">
             <img src="./imagens/emblema.png" alt="" />
           </span>
-          <div>
-            <p className="pn-brand-name">Raízes do Futuro</p>
-            <p className="pn-brand-sub">{t('Do resíduo à proteção da infância')}</p>
-          </div>
+          <p className="pn-brand-name">Raízes do Futuro</p>
+          <button
+            type="button"
+            className="pn-recolher"
+            aria-expanded={!recolhido}
+            aria-label={recolhido ? t('Abrir menu lateral') : t('Recolher menu lateral')}
+            title={recolhido ? t('Abrir menu lateral') : t('Recolher menu lateral')}
+            onClick={() => setRecolhido(r => !r)}
+          >
+            <Icon name={recolhido ? 'right' : 'left'} />
+          </button>
         </div>
 
         <nav className="pn-journey" aria-label={t('Telas do painel')}>
@@ -485,6 +502,7 @@ function Painel({ tab, setTab }) {
                         type="button"
                         className={'pn-jbtn' + (alvo && telaDe(alvo) === tela.id ? ' tour-alvo' : '')}
                         aria-current={ativo ? 'page' : undefined}
+                        title={recolhido ? t(tela.rotulo) : undefined}
                         onClick={() => irPara(tela.id)}
                       >
                         <Icon name={tela.icone} />
@@ -501,14 +519,13 @@ function Painel({ tab, setTab }) {
           ))}
         </nav>
 
-        <div className="pn-netfoot">
-          <div className="pn-netline">
-            <span className="pn-pulse" aria-hidden="true" />
-            {t('Cofre real na Solana devnet')}
+        {/* Status da rede, lido do estado: o único lugar do painel que fala dele. */}
+        <div className="pn-netfoot" title={`Solana devnet · slot ${state.slot}`}>
+          <span className="pn-ponto" aria-hidden="true" />
+          <div className="pn-net-txt">
+            <b>Solana devnet</b>
+            <small>slot {state.slot} · {state.transacoes.length} {t('transações')}</small>
           </div>
-          <p className="pn-netnote">
-            {t('Multisig 2-de-3 assinando de verdade. A jornada do app é simulada para demonstração.')}
-          </p>
         </div>
       </aside>
 
@@ -550,15 +567,6 @@ function Painel({ tab, setTab }) {
             <Notificacoes setTab={setTab} />
             <Perfil />
           </div>
-          {/* Status da rede: ponto pulsante, slot e contagem de transações, tudo
-              lido do estado, e não escrito à mão. */}
-          <div className="pn-netpill">
-            <span className="pn-pulse" aria-hidden="true" />
-            <div>
-              <b>{t('Devnet ativa')}</b>
-              <span>slot {state.slot} · {state.transacoes.length} {t('transações')}</span>
-            </div>
-          </div>
         </header>
 
         <div className="pn-stage">
@@ -595,23 +603,6 @@ function Painel({ tab, setTab }) {
           <NavJornada tab={tab} setTab={setTab} />
 
           <footer className="pn-footer">
-            <p>
-              <b>Plataforma Raízes do Futuro</b> · vencedor do Youth Challenge Blockchain (UNICEF Brasil) e do imaGen Ventures Global Challenge
-              <br />
-              Cofre multisig real na Solana devnet · jornada do app simulada
-            </p>
-            {/* Só quem está de pé.
-                A Rede Recy saiu desta faixa: o FundoInfancia.sol foi escrito no
-                padrão dela e auditado, mas NÃO está implantado (o cabeçalho do
-                contrato diz isso em letras maiúsculas), e não há proxy na
-                Sepolia. Logo de parceiro ao lado da Solana lê
-                como integração ativa — e a submissão afirma o contrário. Quando
-                o proxy existir, o logo volta.
-                Caminhos relativos: o absoluto `/logos/…` quebra se o MVP for
-                publicado sob subcaminho (GitHub Pages). */}
-            <div className="pn-footer-logos">
-              <img src="./logos/SOL-logo.png" alt="Solana" title="Solana: cofre multisig 2-de-3 na devnet" />
-            </div>
             <div className="pn-fbtns">
               <button type="button" className="pn-tbtn" onClick={exportar}>
                 <Icon name="download" />

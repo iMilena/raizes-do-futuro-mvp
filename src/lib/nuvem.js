@@ -2,7 +2,7 @@
    Cliente do modelo compartilhado (Supabase REST) — tabelas por entidade,
    registro append-only, saldo derivado de soma.
 
-   Ver SUPABASE.md para o raciocínio e supabase/schema.sql para o esquema.
+   Ver docs/SUPABASE.md para o raciocínio e supabase/schema.sql para o esquema.
 
    O store usa este módulo desde o commit da sincronização por entidade: o app
    carrega da nuvem no boot, envia deltas a cada ação e reenvia o que ficou preso.
@@ -247,7 +247,7 @@ export async function carregar() {
 
 /**
  * Cria ou atualiza a família na nuvem. Recebe só o recorte publicável — nome
- * da pessoa não entra aqui (ver LGPD no SUPABASE.md); o que sobe é o `codigo`.
+ * da pessoa não entra aqui (ver LGPD no docs/SUPABASE.md); o que sobe é o `codigo`.
  */
 export const registrarFamilia = f => gravar('familias', {
   id: f.id,

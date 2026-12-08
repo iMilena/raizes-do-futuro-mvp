@@ -140,7 +140,7 @@ justamente o que nenhum teste consegue conferir.
       na praia, que é onde ele precisa funcionar.
 - [ ] **Modelo exportado e publicado** em `public/modelo/`. Ele é gitignorado por
       ser artefato de build: quem publica roda `python -m raizes_modelo.exportar`
-      (ver [modelo/README.md](modelo/README.md)) ou versiona o arquivo. Sem o
+      (ver [modelo/README.md](../modelo/README.md)) ou versiona o arquivo. Sem o
       modelo o app continua funcionando, com o catador escolhendo o material à
       mão, e é assim que ele deve se comportar.
 
