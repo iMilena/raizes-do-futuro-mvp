@@ -355,6 +355,8 @@ npm test -- canal         # canal da família sem sessão, no banco real
 npm test -- telas         # grava capturas/ para conferir o visual
 ```
 
+**No GitHub (CI):** todo PR roda sozinho, em [.github/workflows/ci.yml](.github/workflows/ci.yml), o lint, os tipos, `npm run test:validacao`, `npm test -- fluxo`, o build e o `npm audit` das dependências do app. As suítes que precisam de navegador ou do banco real ainda rodam só no computador.
+
 O runner sobe o servidor de desenvolvimento sozinho e o derruba no fim, e **pula com aviso** — em vez de falhar — quando falta Edge, internet, credencial do Supabase ou usuário de operação.
 
 **Pular não é passar.** Suíte pulada aparece como ⏭️ no resumo e o runner diz explicitamente que aquela garantia não foi verificada — antes ela saía com código 0 e o resumo mostrava ✅ para uma suíte que não conferiu nada, o que é pior que vermelho.
