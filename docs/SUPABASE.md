@@ -121,3 +121,46 @@ O store usa o esquema por entidade desde o commit da sincronização por entidad
 **A nuvem agora exige sessão** (`nuvem.ativo()` só é verdadeiro com projeto configurado *e* sessão aberta). Consequência prática: as suítes `nuvem` e `aparelhos` **pulam** enquanto não existir um usuário de operação para testar — e pular aparece como pular no resumo do `npm test`, não como ✅.
 
 O que ainda não existe: **política de retenção** (por quanto tempo o dado fica, e o que acontece com ele ao fim do piloto). É o próximo item da mesma lista.
+
+## Coletas do app de campo (IA, peso, alertas) 📷
+
+Migração: [`supabase/migracoes/07-evidencias-coleta.sql`](../supabase/migracoes/07-evidencias-coleta.sql).
+
+O app de campo (`campo.html`) registra a coleta no celular, com a sugestão da IA, o peso da balança e os alertas antifraude, tudo assinado pela chave do aparelho. Com esta migração, esses registros sobem para a tabela `evidencias_coleta`, e a aba **Conferência** do painel passa a ver o que chegou de todos os celulares.
+
+**A foto não sobe.** Ela é o dado pessoal de verdade (pode mostrar pessoa, casa, placa) e fica no aparelho, com prazo de 30 dias. O que sobe é o registro de evidência: material, confiança da IA, peso, pHash da foto, geohash de 150 m, pseudônimo do coletor, assinatura e alertas. As fotos para treinar a IA saem pela exportação do app (ver VALIDACAO.md).
+
+### Quem pode o quê
+
+| papel | grava | lê | decide a conferência |
+| --- | --- | --- | --- |
+| `coletor` | o que coletou, em nome próprio | só o que ele mesmo enviou | não |
+| `validador`, `gestor` | sim | tudo | sim, em nome próprio |
+| sem sessão | não | não | não |
+
+Ninguém apaga. Depois de gravado, só mudam as três colunas da decisão (`revisao`, `revisado_por`, `revisado_em`): o `GRANT` de UPDATE é por coluna, então nem o gestor reescreve peso ou material. E as colunas de resumo têm de bater com o JSON assinado (um `CHECK` confere), para ninguém gravar "2 kg" no registro e "200" na coluna que o relatório lê.
+
+As 18 regras foram conferidas num Postgres de verdade, com papéis simulados: grava, não duplica, recusa coluna que não bate, coletor não decide, validador não reescreve peso, ninguém apaga, anônimo não lê.
+
+### Como ligar
+
+1. **Aplique as migrações** no SQL Editor, na ordem: `schema.sql`, depois `migracoes/01` a `07`. Num projeto que já tinha as seis primeiras, basta a `07`.
+2. **Crie os usuários** em *Authentication → Users → Add user* (marque **Auto Confirm User**): um por catador, e os da coordenação.
+3. **Dê o papel** a cada um, com o UUID da mesma tela:
+
+```sql
+insert into papeis (user_id, papel, nome, organizacao, signatario) values
+  ('<uuid-do-catador>', 'coletor',   'Nome que aparece no celular', 'Comunidade', null),
+  ('<uuid-da-coord>',   'validador', 'Nome de quem confere',        'Equipe de território', 'viva');
+```
+
+4. **Na Vercel**, em *Settings → Environment Variables*, crie `VITE_SUPABASE_URL` (a *Project URL*) e `VITE_SUPABASE_ANON_KEY` (a chave *anon public*), e publique de novo. O build escreve o `supabase.json` do site a partir delas (ver `vite.config.js`); o `public/supabase.json` local continua fora do git.
+5. **No celular**, abra `campo.html`, toque em **Entrar** e use o usuário do catador. É uma vez só por aparelho.
+
+Para conferir: `npm test -- migracoes` lista a 07 como aplicada.
+
+### O que muda para quem já usava o app
+
+Antes desta ligação, o app de campo tinha um transporte de teste que respondia "recebido" para tudo, então o celular mostrava coletas "enviadas" que nunca saíram dele. Na primeira sincronização de verdade, essas coletas voltam para a fila e sobem. Reenviar é seguro: a base ignora o id que já tem.
+
+E com o `supabase.json` publicado, o painel da operação também passa a convidar para o login e a sincronizar as outras tabelas (famílias, coletas, cofre), como descrito acima. É o mesmo projeto Supabase para tudo.

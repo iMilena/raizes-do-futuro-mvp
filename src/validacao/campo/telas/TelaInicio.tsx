@@ -23,6 +23,10 @@ interface PropsInicio {
   /** Dias até a foto mais antiga ser apagada, quando isso está perto. */
   diasAteApagar: number | null;
   aoExportar: () => void;
+  /** Envio à base: sem projeto configurado, as coletas ficam só no aparelho. */
+  conta: { nuvemConfigurada: boolean; nome: string | null };
+  aoEntrar: () => void;
+  aoSair: () => void;
 }
 
 /** A partir de quantos dias antes do prazo a tela inicial avisa. */
@@ -30,8 +34,11 @@ export const DIAS_DE_AVISO = 7;
 
 export function TelaInicio({
   contagem, online, sincronizando, aoRegistrar, aoSincronizar, aoVerFila, diasAteApagar, aoExportar,
+  conta, aoEntrar, aoSair,
 }: PropsInicio) {
   const pendentes = contagem.pendente + contagem.enviando;
+  const podeEnviar = conta.nuvemConfigurada && conta.nome !== null;
+  const aEnviar = pendentes + contagem.falhou;
 
   return (
     <>
@@ -68,7 +75,22 @@ export function TelaInicio({
           </div>
         )}
 
+        {conta.nuvemConfigurada && !podeEnviar && (
+          <div className="aviso" role="status">
+            <b>Entre para as coletas chegarem à coordenação.</b>
+            <span>Sem entrar, elas ficam guardadas só neste celular. É só uma vez.</span>
+            <button className="botao-voltar" onClick={aoEntrar}>Entrar →</button>
+          </div>
+        )}
+
         <button className="botao-voltar" onClick={aoVerFila}>Ver minhas coletas →</button>
+
+        {podeEnviar && (
+          <p className="campo-conta">
+            <span>Enviando como <b>{conta.nome}</b></span>
+            <button className="botao-voltar" onClick={aoSair}>sair</button>
+          </p>
+        )}
       </div>
 
       <div className="campo-rodape">
@@ -76,13 +98,13 @@ export function TelaInicio({
           <span style={{ fontSize: '2.4rem' }} aria-hidden="true">📷</span>
           Nova coleta
         </button>
-        {pendentes > 0 && (
+        {podeEnviar && aEnviar > 0 && (
           <button
             className="botao botao-secundario"
             disabled={!online || sincronizando}
             onClick={aoSincronizar}
           >
-            {sincronizando ? 'Enviando…' : online ? `Enviar ${pendentes} agora` : 'Sem internet agora'}
+            {sincronizando ? 'Enviando…' : online ? `Enviar ${aEnviar} agora` : 'Sem internet agora'}
           </button>
         )}
       </div>

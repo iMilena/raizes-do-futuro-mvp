@@ -295,3 +295,11 @@
   .revisao .dados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .revisao .acoes > * { flex: 1; }
 }
+
+/* Como está a ligação com a base compartilhada. Informação, não alarme: por
+   isso sem a cor de atenção, que fica para o erro. */
+.revisao .revisao-base {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 10px 16px; margin-bottom: 16px; border-radius: 12px;
+  background: var(--branco); border: 2px solid var(--borda); font-size: 0.95rem;
+}
