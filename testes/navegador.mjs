@@ -1353,13 +1353,13 @@ try {
   }
 
   /* ---------- 14d. idioma ---------- */
-  secao('14d. Português e inglês');
+  secao('14d. Português, inglês e espanhol');
   await irPara(ALVO + '/#/painel');
-  ok(await ev('return __t.conta(".idioma button") === 2'), 'seletor PT/EN no cabeçalho');
+  ok(await ev('return __t.conta(".sel-idioma button") === 3'), 'seletor PT/EN/ES no cabeçalho');
   ok(await ev('return document.documentElement.lang === "pt-BR"'), 'português é o padrão');
   ok(await ev('return __t.tem("Para onde foi cada real de setembro")'), 'Dashboard em português');
 
-  ok(await ev('return __t.clicar(".idioma button", "EN") === true'), 'troca para inglês');
+  ok(await ev('return __t.clicar(".sel-idioma button", "EN") === true'), 'troca para inglês');
   await espera(400);
   ok(await ev('return document.documentElement.lang === "en"'), 'atributo lang do documento acompanha');
   ok(await ev('return __t.tem("Where every real of September went")'), 'Dashboard traduzido');
@@ -1369,13 +1369,16 @@ try {
   ok(await ev('return __t.tem("2-of-3 Vault") && __t.tem("Families and wallets")'), 'telas do menu traduzidas');
   ok(await ev('return !__t.tem("Para onde foi cada real de setembro")'), 'e o português sai da tela');
 
-  /* honestidade: telas sem tradução avisam em vez de fingir */
+  /* o painel inteiro tem os três idiomas: uma tela de dentro, e não só a
+     Visão geral, também abre traduzida e sem o antigo aviso de "só português" */
   await ev('return __t.clicar("nav.pn-journey button", "2-of-3 Vault")');
   await espera(500);
   await ev(HELPERS + ' return 1;');
   console.log('    largura da janela: ' + await ev('return window.innerWidth'));
-  ok(await ev('return __t.tem("available in Portuguese only")'),
-    'tela sem versão em inglês avisa, em vez de deixar o avaliador descobrir sozinho');
+  ok(await ev('return __t.tem("No one touches the money alone.")'),
+    'tela de dentro do painel também abre em inglês');
+  ok(await ev('return !__t.tem("available in Portuguese only")'),
+    'e sem aviso de "só em português"');
 
   ok(await ev(`return localStorage.getItem('raizes-idioma-v1') === 'en'`), 'idioma escolhido é lembrado');
   await cdp('Page.reload', {});
@@ -1395,9 +1398,15 @@ try {
   ok(await ev('return __t.tem("The story of this piece")'), 'página do turista em inglês');
   ok(await ev('return __t.tem("Where your money went")'), 'a divisão do dinheiro traduzida');
   ok(await ev('return __t.tem("Children’s Fund")'), 'o Fundo Infância traduzido');
-  ok(await ev('return __t.conta(".rastreio-topo .idioma button") === 2'),
+  ok(await ev('return __t.conta(".rastreio-topo .sel-idioma button") === 3'),
     'e o seletor está NA PÁGINA (quem vem do QR não passa pelo painel)');
-  ok(await ev('return __t.clicar(".rastreio-topo .idioma button", "PT") === true'), 'turista brasileiro volta ao português');
+  ok(await ev('return __t.clicar(".rastreio-topo .sel-idioma button", "ES") === true'), 'troca para espanhol');
+  await espera(400);
+  ok(await ev('return document.documentElement.lang === "es"'), 'atributo lang vira es');
+  ok(await ev('return __t.tem("La historia de esta pieza")'), 'página do turista em espanhol');
+
+  /* por último, de propósito: as seções seguintes leem a tela em português */
+  ok(await ev('return __t.clicar(".rastreio-topo .sel-idioma button", "PT") === true'), 'turista brasileiro volta ao português');
   await espera(400);
   ok(await ev('return __t.tem("A história desta peça")'), 'e a página volta em português');
 
