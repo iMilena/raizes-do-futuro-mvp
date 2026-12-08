@@ -66,7 +66,7 @@ export function BarrasKgSemana({ coletas }) {
               <rect x={cx - bw / 2} y={T + A - h} width={bw} height={h} rx="4"
                 fill={on ? '#0d5530' : '#0b7ba8'} className="barra-anim" style={{ '--h': h + 'px' }} />
               <text className="rot-eixo" x={cx} y={T + A + 13} textAnchor="middle">{d.rot}</text>
-              <text x={cx} y={T + A - h - 5} textAnchor="middle" fontSize="9.5" fontWeight="700"
+              <text x={cx} y={T + A - h - 5} textAnchor="middle" fontSize="9.5" fontWeight="600"
                 fill={on ? 'var(--verde-escuro)' : 'var(--azul-escuro)'}>{d.kg}</text>
             </g>
           );
@@ -146,7 +146,7 @@ export function DonutReceita({ vendas }) {
               fill={'url(#g-fatia-' + i + ')'} stroke="#fff" strokeWidth="1.2" />
           );
         })}
-        <text x={cx} y={cy - 2} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--verde-escuro)">
+        <text x={cx} y={cy - 2} textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--verde-escuro)">
           {ativo != null ? Math.round(dados[ativo].valor / total * 100) + '%' : 'R$'}
         </text>
         <text x={cx} y={cy + 10} textAnchor="middle" fontSize="7.5" fill="var(--cinza)">

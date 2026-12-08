@@ -30,8 +30,17 @@ As duas últimas são o **módulo de Validação de Coleta**, que transforma a e
 de validação (hoje apoiada em confiança pessoal) em evidência verificável por
 máquina: classificação do material no próprio aparelho, hash perceptual da foto,
 árvore de Merkle diária e ancoragem. Documentação em
-[VALIDACAO.md](VALIDACAO.md); o pipeline do modelo em
+[docs/VALIDACAO.md](docs/VALIDACAO.md); o pipeline do modelo em
 [modelo/README.md](modelo/README.md).
+
+## Identidade visual (design system)
+
+Todas as telas seguem um design system único: as cores da logo, a fonte Geist
+(e Geist Mono só para dado técnico) e tokens para espaço, raio e sombra. Os
+valores moram em [`src/marca/variaveis.css`](src/marca/variaveis.css); as regras, a
+tabela de tokens, o checklist de PR e o plano de migração das telas antigas
+estão em **[docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)**. Leia antes de mexer em
+qualquer tela.
 
 ## Arquitetura simulada
 
@@ -136,7 +145,7 @@ Sem login o app roda 100% local — é o modo da demonstração e do vídeo. Ent
 
 **2-de-3 de verdade:** cada pessoa só assina em nome da organização registrada no seu papel. Antes, quem tivesse a chave do frontend produzia as três assinaturas e o multisig não protegia ninguém.
 
-Detalhes, o SQL e os dois passos manuais de configuração: [`SUPABASE.md`](SUPABASE.md).
+Detalhes, o SQL e os dois passos manuais de configuração: [`docs/SUPABASE.md`](docs/SUPABASE.md).
 
 ### Prazo, revogação e expurgo
 
@@ -146,7 +155,7 @@ O expurgo apaga o que é pessoal — `familias`, `condicoes`, `extrato`, `propos
 
 Não é "apaguei tudo" nem "guardei tudo". Detalhes e comandos: [`supabase/migracoes/03-retencao.sql`](supabase/migracoes/03-retencao.sql).
 
-**O expurgo não roda sozinho.** Agendador que ninguém monitora apaga dado em silêncio; a rotina mensal está em [`IMPLANTACAO.md`](IMPLANTACAO.md).
+**O expurgo não roda sozinho.** Agendador que ninguém monitora apaga dado em silêncio; a rotina mensal está em [`docs/IMPLANTACAO.md`](docs/IMPLANTACAO.md).
 
 ## Voz do Tuca 🔊
 
@@ -208,7 +217,7 @@ Não há recuperação por SMS de propósito: seria mais um canal para falhar ju
 
 ### O que ainda falta para campo
 
-Está em [`IMPLANTACAO.md`](IMPLANTACAO.md) — e o que falta agora **não é código**: distribuir as três credenciais entre as três organizações (sem isso o 2-de-3 é cumprido por uma pessoa), definir o responsável pela rotina mensal de retenção, e limpar os dados de demonstração ([`supabase/scripts/limpar-demonstracao.sql`](supabase/scripts/limpar-demonstracao.sql)).
+Está em [`docs/IMPLANTACAO.md`](docs/IMPLANTACAO.md) — e o que falta agora **não é código**: distribuir as três credenciais entre as três organizações (sem isso o 2-de-3 é cumprido por uma pessoa), definir o responsável pela rotina mensal de retenção, e limpar os dados de demonstração ([`supabase/scripts/limpar-demonstracao.sql`](supabase/scripts/limpar-demonstracao.sql)).
 
 Os dados de demonstração na base foram criados pelos testes, **sem termo de consentimento** — e não há registro fabricado para eles, porque consentimento inventado é pior que consentimento nenhum: mente exatamente na prova.
 
@@ -305,8 +314,13 @@ src/
     traducoes/       en.json e es.json
     preferencias.js  letra grande, voz do Tuca etc. (guardadas no aparelho)
     voz.js           Web Speech — números por extenso, sem emoji
+  marca/
+    variaveis.css        cores, letra, espaço, raio e sombra: a fonte única (ver docs/DESIGN-SYSTEM.md)
+    fontes.js            Geist e Geist Mono, servidas pelo próprio domínio
+    canvas.js            a fonte da marca para desenhos em <canvas>
+    index.js             importa os dois acima; toda entrada do app importa este
   estilos/
-    styles.css           casco do painel + app da família
+    styles.css           casco do painel + app da família (legado, em migração)
     estilos-rastreio.css página pública de rastreio (PT/EN)
   views/
     Dashboard.jsx  Coleta.jsx  Validacao.jsx  Mercado.jsx
@@ -354,6 +368,10 @@ npm test -- autorizacao   # RLS por papel e consentimento, no banco real
 npm test -- canal         # canal da família sem sessão, no banco real
 npm test -- telas         # grava capturas/ para conferir o visual
 ```
+
+O runner usa o servidor que já estiver em `localhost:5173`, **mesmo que seja de outra pasta**. Se houver outro projeto aberto nessa porta, suba este numa porta livre e aponte os testes com `ALVO` (passo a passo em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md#rodando-os-testes-de-navegador)).
+
+**No GitHub (CI):** todo PR roda sozinho, em [.github/workflows/ci.yml](.github/workflows/ci.yml), o lint, os tipos, `npm run test:validacao`, `npm test -- fluxo`, o build e o `npm audit` das dependências do app. As suítes que precisam de navegador ou do banco real ainda rodam só no computador.
 
 O runner sobe o servidor de desenvolvimento sozinho e o derruba no fim, e **pula com aviso** — em vez de falhar — quando falta Edge, internet, credencial do Supabase ou usuário de operação.
 

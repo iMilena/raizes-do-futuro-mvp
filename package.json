@@ -21,10 +21,9 @@
     "empacotar": "node scripts/empacotar-avaliacao.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/manrope": "^5.3.0",
-    "@fontsource/ibm-plex-mono": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "js-sha3": "^0.9.3",
     "leaflet": "^1.9.4",
     "onnxruntime-web": "^1.29.0",

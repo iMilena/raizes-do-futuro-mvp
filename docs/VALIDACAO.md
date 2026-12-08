@@ -19,13 +19,13 @@ A divisão de papéis é simples e não se sobrepõe:
 
 | parte | onde | o que é |
 | --- | --- | --- |
-| Pipeline do modelo | [`modelo/`](modelo/) | treino, avaliação, calibração e exportação ONNX. Ver [modelo/README.md](modelo/README.md) |
-| App de campo (PWA) | [`campo.html`](campo.html), [`src/validacao/campo/`](src/validacao/campo/) | o que o catador usa na praia, sem internet |
-| Camada antifraude | [`src/validacao/antifraude/`](src/validacao/antifraude/) | pHash, geohash, detecções, motivos legíveis |
-| Evidência e Merkle | [`src/validacao/dominio/`](src/validacao/dominio/), [`src/validacao/ancoragem/`](src/validacao/ancoragem/) | esquema, keccak256, árvore, prova de inclusão, ancoradora |
-| Fila offline | [`src/validacao/armazenamento/`](src/validacao/armazenamento/), [`src/validacao/sincronizacao/`](src/validacao/sincronizacao/) | IndexedDB e sincronização idempotente |
-| Painel de revisão | aba **Conferência** do painel, e [`revisao.html`](revisao.html) | a tela da coordenação, nos dois lugares |
-| Testes | [`testes/validacao/`](testes/validacao/), [`modelo/testes/`](modelo/testes/) | 207 em TypeScript, 19 em Python, mais fumaça de tela |
+| Pipeline do modelo | [`modelo/`](../modelo/) | treino, avaliação, calibração e exportação ONNX. Ver [modelo/README.md](../modelo/README.md) |
+| App de campo (PWA) | [`campo.html`](../campo.html), [`src/validacao/campo/`](../src/validacao/campo/) | o que o catador usa na praia, sem internet |
+| Camada antifraude | [`src/validacao/antifraude/`](../src/validacao/antifraude/) | pHash, geohash, detecções, motivos legíveis |
+| Evidência e Merkle | [`src/validacao/dominio/`](../src/validacao/dominio/), [`src/validacao/ancoragem/`](../src/validacao/ancoragem/) | esquema, keccak256, árvore, prova de inclusão, ancoradora |
+| Fila offline | [`src/validacao/armazenamento/`](../src/validacao/armazenamento/), [`src/validacao/sincronizacao/`](../src/validacao/sincronizacao/) | IndexedDB e sincronização idempotente |
+| Painel de revisão | aba **Conferência** do painel, e [`revisao.html`](../revisao.html) | a tela da coordenação, nos dois lugares |
+| Testes | [`testes/validacao/`](../testes/validacao/), [`modelo/testes/`](../modelo/testes/) | 207 em TypeScript, 19 em Python, mais fumaça de tela |
 
 ## Como rodar
 
@@ -43,7 +43,7 @@ npm run medir:inferencia # quanto demora a classificação, inclusive com CPU es
 
 O app de campo funciona sem o modelo: se o ONNX não estiver exportado ainda, ele
 avisa e o catador escolhe o material à mão. Para ter a classificação automática,
-siga o [README do modelo](modelo/README.md), que termina gravando
+siga o [README do modelo](../modelo/README.md), que termina gravando
 `public/modelo/`.
 
 ## Exportar as coletas para testar a IA
@@ -54,7 +54,7 @@ coordenação → Preparar arquivo**, e depois **Enviar** (WhatsApp, Drive, e-ma
 ou **Salvar no celular** (vai para Downloads). Quando faltam 7 dias para alguma
 foto ser apagada pelo prazo, a tela inicial avisa e leva para a exportação.
 
-Sai um ZIP ([exportar-coletas.ts](src/validacao/exportacao/exportar-coletas.ts)):
+Sai um ZIP ([exportar-coletas.ts](../src/validacao/exportacao/exportar-coletas.ts)):
 
 | no ZIP | o que é |
 | --- | --- |
@@ -84,11 +84,11 @@ Exporte toda semana: a foto é apagada do aparelho 30 dias depois da coleta.
 ## Onde a coordenação revisa
 
 A mesma tela vive em dois lugares, e o componente é um só
-([PainelRevisao.tsx](src/validacao/revisao/PainelRevisao.tsx)):
+([PainelRevisao.tsx](../src/validacao/revisao/PainelRevisao.tsx)):
 
 - **aba "Conferência"** do painel da operação, ao lado de "Validação". É o
   caminho normal: quem revisa já trabalha no painel.
-- **[revisao.html](revisao.html)**, página própria, para abrir direto sem o
+- **[revisao.html](../revisao.html)**, página própria, para abrir direto sem o
   painel em volta.
 
 Dentro do painel ela entra por `lazy()`, como as outras telas, então quem não
@@ -116,7 +116,7 @@ nenhum**. Os registros são montados como coletas de verdade, assinados pela cha
 do aparelho, e passam por `analisar()`, o mesmo detector que roda no celular do
 catador. O texto que aparece no telão é o que o código produz. Se alguém mexer
 num limiar, a tela muda junto, e
-[testes/validacao/demonstracao.test.ts](testes/validacao/demonstracao.test.ts)
+[testes/validacao/demonstracao.test.ts](../testes/validacao/demonstracao.test.ts)
 falha antes da apresentação em vez de durante.
 
 O exemplo não se confunde com dado real: vem marcado no envelope (nunca dentro do
@@ -187,7 +187,7 @@ material dispensa a conferência por confiança: quem estava lá já olhou.
 O alvo era 1 segundo. O modelo tem 6,11 MB, dentro do alvo de 10 MB, **mas não
 está quantizado**: a quantização int8 quebra esta rede em silêncio, e o
 exportador a descarta por não passar na prova de concordância. O porquê, com a
-tabela de tudo o que foi testado, está no [README do modelo](modelo/README.md).
+tabela de tudo o que foi testado, está no [README do modelo](../modelo/README.md).
 
 ## Decisões que valem entender
 
@@ -203,7 +203,7 @@ de medida é pior que número nenhum.
 ### Offline vale a partir da segunda abertura
 
 O app precisa de UMA abertura com internet antes de virar offline de verdade. É
-nessa primeira vez que o service worker ([public/sw.js](public/sw.js), que o
+nessa primeira vez que o service worker ([public/sw.js](../public/sw.js), que o
 app já usava) cacheia a página, o WebAssembly do onnxruntime (14 MB) e o modelo
 (6 MB). Depois disso, abre e registra coleta sem rede, inclusive no modo avião.
 
@@ -214,7 +214,7 @@ catador, junto com a instalação do ícone na tela inicial.
 ### A foto tem prazo, a evidência não
 
 A retenção roda na abertura do app
-([retencao.ts](src/validacao/armazenamento/retencao.ts)), e não num temporizador:
+([retencao.ts](../src/validacao/armazenamento/retencao.ts)), e não num temporizador:
 tarefa de fundo em PWA não tem garantia nenhuma de execução, e o aparelho do
 catador passa a maior parte do tempo com o app fechado. Abrir é o único momento
 em que se tem certeza de que o código roda.
@@ -279,7 +279,7 @@ os números que o sustentam. Quem revisa precisa entender o que o sistema viu, n
 receber um código de erro.
 
 Os limiares estão em `CONFIG_PADRAO`, em
-[`src/validacao/antifraude/deteccoes.ts`](src/validacao/antifraude/deteccoes.ts),
+[`src/validacao/antifraude/deteccoes.ts`](../src/validacao/antifraude/deteccoes.ts),
 e **todos precisam ser calibrados com dados reais**. O de Hamming começa em 8 de
 64 bits, como manda a literatura, e vai precisar de ajuste: areia, sol forte e a
 mesma parede ao fundo de toda foto empurram fotos legitimamente distintas para
@@ -299,7 +299,7 @@ A camada de ancoragem é uma interface, e a implementação atual é um mock
 funcional e testado. Para plugar o contrato:
 
 1. **Implemente `Ancoradora`**
-   ([`src/validacao/ancoragem/ancoradora.ts`](src/validacao/ancoragem/ancoradora.ts)):
+   ([`src/validacao/ancoragem/ancoradora.ts`](../src/validacao/ancoragem/ancoradora.ts)):
    três métodos, `ancorar`, `consultar`, `raizAncorada`.
 
 2. **Passe nos testes que já existem.** O bloco "contrato da ancoradora", em
@@ -320,8 +320,8 @@ funcional e testado. Para plugar o contrato:
    um dia já ancorado é regra de contrato, não de cliente.
 
 4. **Chave privada não entra no navegador.** O app já segue esse padrão em
-   [`src/lib/ancoragem.js`](src/lib/ancoragem.js), onde o navegador calcula o
-   hash e quem assina é um script em [`onchain/`](onchain/), com a chave na
+   [`src/lib/ancoragem.js`](../src/lib/ancoragem.js), onde o navegador calcula o
+   hash e quem assina é um script em [`onchain/`](../onchain/), com a chave na
    máquina de quem opera. A implementação real de `Ancoradora` deve falar com
    esse processo, e não carregar carteira dentro do PWA.
 
@@ -333,9 +333,9 @@ cadeia jamais tenha visto a coleta.
 ## A fila sobe para a base compartilhada
 
 O transporte é o Supabase do projeto
-([`src/validacao/nuvem/supabase.ts`](src/validacao/nuvem/supabase.ts)), e a
+([`src/validacao/nuvem/supabase.ts`](../src/validacao/nuvem/supabase.ts)), e a
 tabela é `evidencias_coleta`
-([`supabase/migracoes/07-evidencias-coleta.sql`](supabase/migracoes/07-evidencias-coleta.sql)).
+([`supabase/migracoes/07-evidencias-coleta.sql`](../supabase/migracoes/07-evidencias-coleta.sql)).
 
 - **O catador entra uma vez no celular**, com o usuário que a coordenação criou
   (papel `coletor`). Sem entrar, nada sai do aparelho e a tela diz isso; a coleta
@@ -357,7 +357,7 @@ tabela é `evidencias_coleta`
   Postgres do Supabase não tem keccak.
 - **Aparelho que usou a versão sem nuvem:** o transporte antigo respondia
   "recebido" para tudo. Na primeira sincronização real, o que estava marcado
-  como enviado volta à fila uma vez ([`reenvio.ts`](src/validacao/sincronizacao/reenvio.ts)).
+  como enviado volta à fila uma vez ([`reenvio.ts`](../src/validacao/sincronizacao/reenvio.ts)).
 
 Como ligar está em [SUPABASE.md](SUPABASE.md), "Coletas do app de campo".
 

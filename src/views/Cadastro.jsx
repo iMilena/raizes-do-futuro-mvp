@@ -29,7 +29,7 @@ import './cadastro.css';
        lê o termo, não numa visita seguinte.
 
    O nome do responsável fica NESTE APARELHO. Para a base compartilhada vai só o
-   código (BOI-014), ver LGPD no SUPABASE.md.
+   código (BOI-014), ver LGPD no docs/SUPABASE.md.
 --------------------------------------------------------------------------- */
 
 const COMPROMISSOS = [

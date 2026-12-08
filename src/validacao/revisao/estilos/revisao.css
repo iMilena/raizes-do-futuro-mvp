@@ -46,13 +46,25 @@
      escuro da página. Componente montado em dois lugares não pode depender do
      fundo de quem o hospeda. */
   background: var(--areia);
-  border-radius: 14px;
+  border-radius: var(--rf-raio-grande);
   color: var(--tinta);
-  font-family: "Manrope Variable", "Manrope", system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.45;
+  font-family: var(--rf-fonte);
+  font-size: var(--rf-tamanho-corpo);
+  line-height: 1.5;
   text-align: left;
 }
+
+/* Dentro do painel a tela é mais uma etapa: sem caixa de areia em volta, na
+   mesma largura e no mesmo fundo das outras. A caixa fica só na página
+   própria (revisao.html). */
+.revisao.embutido {
+  max-width: none;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+/* O cabeçalho da etapa (TelaCabecalho) e o que vem logo depois. */
+.revisao.embutido > :first-child { margin-bottom: var(--rf-espaco-6); }
 
 .revisao, .revisao * { box-sizing: border-box; }
 
@@ -89,154 +101,199 @@
   color: inherit;
 }
 
-.revisao code { font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 0.85em; }
+.revisao code { font-family: var(--rf-fonte-mono); font-size: 0.85em; }
 
-/* ------------------------------------------------------------- cabeçalho --- */
+/* ------------------------------------------------------------- cabeçalho ---
+   Mesma linguagem do painel: borda de 1px, cantos de 6px, sem sombra, sem
+   faixa colorida de lado. A cor fica para o que pede atenção. */
 
-.revisao .revisao-topo {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 24px; flex-wrap: wrap; margin-bottom: 20px;
-}
-.revisao .revisao-topo h1 { font-size: 1.7rem; color: var(--verde-escuro); }
-.revisao .revisao-topo p { margin: 4px 0 0; color: var(--suave); }
-
-.revisao .revisao-autor {
-  display: flex; flex-direction: column; gap: 4px;
-  font-size: 0.8rem; color: var(--suave);
-}
-.revisao .revisao-autor input {
-  font-size: 1rem; padding: 8px 12px; width: auto;
-  border: 2px solid var(--borda); border-radius: 10px; background: var(--branco);
-}
+.revisao .revisao-topo { margin-bottom: var(--rf-espaco-6); }
+.revisao .revisao-topo h1 { font-size: var(--rf-tamanho-titulo-3); font-weight: var(--rf-peso-forte); }
+.revisao .revisao-topo p { margin: var(--rf-espaco-1) 0 0; color: var(--suave); }
 
 .revisao .revisao-alerta {
-  padding: 12px 16px; margin-bottom: 16px; border-radius: 12px;
-  background: var(--atencao-fundo); border: 2px solid var(--atencao); font-size: 0.95rem;
+  margin-bottom: var(--rf-espaco-4); padding: var(--rf-espaco-3) var(--rf-espaco-4);
+  border: 1px solid color-mix(in srgb, var(--atencao) 45%, transparent); border-radius: var(--rf-raio-medio);
+  background: var(--atencao-fundo); font-size: var(--rf-tamanho-corpo-pequeno); line-height: 1.55;
 }
 
+/* A faixa do exemplo. Neutra e não laranja de propósito: não é um problema, é
+   um aviso de contexto. Laranja aqui competiria com as sinalizações de
+   verdade, que são o que a tela precisa destacar. */
+.revisao .revisao-exemplo {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--rf-espaco-4);
+  margin-bottom: var(--rf-espaco-4); padding: var(--rf-espaco-4);
+  border: 1px solid var(--borda); border-radius: var(--rf-raio-medio);
+  background: var(--branco); font-size: var(--rf-tamanho-corpo-pequeno); line-height: 1.55;
+}
+.revisao .revisao-exemplo ul { margin: var(--rf-espaco-2) 0; padding-left: 18px; color: var(--suave); }
+.revisao .revisao-exemplo button { flex-shrink: 0; }
+
+/* Os cinco números numa faixa só, separados por linha, e não cinco caixas. */
 .revisao .revisao-numeros {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: var(--rf-espaco-6);
+  border: 1px solid var(--borda); border-radius: var(--rf-raio-medio); background: var(--branco);
 }
-.revisao .numero-caixa {
-  padding: 14px 16px; background: var(--branco);
-  border: 2px solid var(--borda); border-radius: 14px;
+.revisao .numero-caixa { padding: var(--rf-espaco-4) 20px; }
+.revisao .numero-caixa + .numero-caixa { border-left: 1px solid var(--borda); }
+.revisao .numero-caixa .rotulo { display: block; font-size: var(--rf-tamanho-legenda); color: var(--suave); font-weight: var(--rf-peso-medio); }
+.revisao .numero-caixa .rotulo::first-letter { text-transform: uppercase; }
+.revisao .numero-caixa .numero {
+  display: block; margin-top: var(--rf-espaco-1); font-size: var(--rf-tamanho-titulo-3); font-weight: var(--rf-peso-forte);
+  line-height: 1.2; font-variant-numeric: tabular-nums;
 }
-.revisao .numero-caixa.destaque { border-color: var(--atencao); background: var(--atencao-fundo); }
-.revisao .numero-caixa .numero { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
-.revisao .numero-caixa .rotulo { font-size: 0.8rem; color: var(--suave); font-weight: 700; }
+.revisao .numero-caixa.destaque .numero { color: var(--atencao); }
+/* O número vem antes no HTML; na tela o rótulo fica em cima. */
+.revisao .numero-caixa { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 
-.revisao .revisao-filtros { display: flex; gap: 8px; margin-bottom: 18px; }
-.revisao .filtro {
-  padding: 8px 16px; border: 2px solid var(--borda); border-radius: 999px;
-  background: var(--branco); font: inherit; font-weight: 700; color: var(--suave); cursor: pointer;
+/* Filtro e quem revisa, na mesma linha. */
+.revisao .revisao-barra {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--rf-espaco-4);
+  flex-wrap: wrap; margin-bottom: var(--rf-espaco-4);
 }
-.revisao .filtro.ativo { border-color: var(--verde); background: var(--verde); color: var(--branco); }
+.revisao .revisao-filtros {
+  display: flex; padding: 3px; gap: 2px; border: 1px solid var(--borda); border-radius: var(--rf-raio-medio); background: var(--areia);
+}
+.revisao .filtro {
+  padding: 6px 14px; border: 0; border-radius: var(--rf-raio-pequeno); background: none;
+  font: inherit; font-size: var(--rf-tamanho-corpo-pequeno); font-weight: var(--rf-peso-medio); color: var(--suave); cursor: pointer;
+}
+.revisao .filtro::first-letter { text-transform: uppercase; }
+.revisao .filtro:hover { color: var(--tinta); }
+.revisao .filtro.ativo { background: var(--branco); color: var(--tinta); box-shadow: 0 0 0 1px var(--borda); }
+
+.revisao .revisao-autor {
+  display: flex; align-items: center; gap: var(--rf-espaco-2);
+  font-size: var(--rf-tamanho-legenda); color: var(--suave);
+}
+.revisao .revisao-autor::first-letter { text-transform: uppercase; }
+.revisao .revisao-autor input {
+  width: 160px; padding: 6px 10px; font-size: var(--rf-tamanho-corpo-pequeno);
+  border: 1px solid var(--borda); border-radius: var(--rf-raio-medio); background: var(--branco);
+}
 
 /* ------------------------------------------------------------ os cartões --- */
 
-/* A faixa do exemplo. Verde e não laranja de propósito: não é um problema, é um
-   aviso de contexto. Laranja aqui competiria com as sinalizações de verdade, que
-   são o que a tela precisa destacar. */
-.revisao .revisao-exemplo {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-  padding: 14px 16px; margin-bottom: 16px; border-radius: 12px;
-  background: color-mix(in srgb, var(--accent-ink) 10%, transparent); border: 2px solid var(--verde); font-size: 0.92rem; line-height: 1.5;
-}
-.revisao .revisao-exemplo ul { margin: 8px 0 8px; padding-left: 18px; color: var(--suave); }
-.revisao .revisao-exemplo button { flex-shrink: 0; }
-
-.revisao .revisao-lista { display: flex; flex-direction: column; gap: 16px; }
+.revisao .revisao-lista { display: flex; flex-direction: column; gap: var(--rf-espaco-4); }
 .revisao .vazio {
-  color: var(--suave); padding: 28px; text-align: center;
-  background: var(--branco); border-radius: 14px; border: 2px solid var(--borda);
+  margin: 0; padding: var(--rf-espaco-6); text-align: left; max-width: none; color: var(--suave); font-size: var(--rf-tamanho-corpo-pequeno);
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--rf-raio-medio);
 }
-.revisao .vazio p { margin: 0 0 14px; }
-.revisao .vazio b { color: var(--tinta); }
+.revisao .vazio p { margin: 0 0 var(--rf-espaco-4); max-width: none; text-align: left; font-size: inherit; line-height: 1.6; }
+.revisao .vazio b { color: var(--tinta); font-size: var(--rf-tamanho-corpo); font-weight: var(--rf-peso-forte); }
+.revisao .vazio-acao { display: flex; align-items: center; gap: var(--rf-espaco-3); flex-wrap: wrap; }
+.revisao .vazio-acao .campo-dica { margin: 0; font-size: var(--rf-tamanho-legenda); }
 
 .revisao .cartao {
-  background: var(--branco); border: 2px solid var(--borda);
-  border-left: 8px solid var(--atencao); border-radius: 14px; padding: 18px 20px;
+  padding: 20px var(--rf-espaco-6);
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--rf-raio-medio);
 }
-.revisao .cartao.grave { border-left-color: var(--alerta); }
-.revisao .cartao header {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+.revisao .cartao header { display: flex; align-items: center; gap: var(--rf-espaco-3); }
+.revisao .cartao h3 { font-size: var(--rf-tamanho-subtitulo); font-weight: var(--rf-peso-forte); }
+.revisao .cartao .quando { margin-left: auto; color: var(--suave); font-size: var(--rf-tamanho-corpo-pequeno); font-variant-numeric: tabular-nums; }
+.revisao .gravidade {
+  padding: 2px 8px; border-radius: var(--rf-raio-pequeno); font-size: var(--rf-tamanho-legenda); font-weight: var(--rf-peso-medio);
+  color: var(--atencao); background: var(--atencao-fundo); border: 1px solid color-mix(in srgb, var(--atencao) 35%, transparent);
 }
-.revisao .cartao h3 { font-size: 1.2rem; }
-.revisao .cartao .quando { color: var(--suave); font-size: 0.9rem; }
+.revisao .gravidade::first-letter { text-transform: uppercase; }
+.revisao .gravidade.alta {
+  color: var(--alerta); background: var(--alerta-fundo); border-color: color-mix(in srgb, var(--alerta) 35%, transparent);
+}
 
 .revisao .dados {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px; margin: 14px 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rf-espaco-3) var(--rf-espaco-6);
+  margin: var(--rf-espaco-4) 0; padding: var(--rf-espaco-4) 0;
+  border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda);
 }
-.revisao .dados dt {
-  font-size: 0.75rem; color: var(--suave); font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.03em;
-}
-.revisao .dados dd { margin: 2px 0 0; font-size: 0.95rem; }
+.revisao .dados dt { font-size: var(--rf-tamanho-legenda); color: var(--suave); font-weight: var(--rf-peso-medio); }
+.revisao .dados dt::first-letter { text-transform: uppercase; }
+.revisao .dados dd { margin: 2px 0 0; font-size: var(--rf-tamanho-corpo-pequeno); }
 
-.revisao .sinais { display: flex; flex-direction: column; gap: 10px; }
+/* A sinalização: o motivo em frase, e os números que a sustentam numa
+   tabelinha de duas colunas, que é o que a coordenação copia para a conversa. */
+.revisao .sinais { display: flex; flex-direction: column; gap: var(--rf-espaco-3); }
 .revisao .sinal {
-  padding: 12px 14px; border-radius: 10px;
-  background: var(--atencao-fundo); border: 1px solid var(--atencao);
+  padding: var(--rf-espaco-3) var(--rf-espaco-4); border-radius: var(--rf-raio-medio);
+  background: var(--atencao-fundo); border: 1px solid color-mix(in srgb, var(--atencao) 30%, transparent);
+  font-size: var(--rf-tamanho-corpo-pequeno);
 }
-.revisao .sinal.alta { background: var(--alerta-fundo); border-color: var(--alerta); }
-.revisao .sinal ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--suave); }
-.revisao .sinal li span { font-weight: 700; }
+.revisao .sinal.alta { background: var(--alerta-fundo); border-color: color-mix(in srgb, var(--alerta) 30%, transparent); }
+.revisao .sinal b { font-weight: var(--rf-peso-forte); }
+.revisao .sinal ul {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--rf-espaco-4);
+  margin: var(--rf-espaco-2) 0 0; padding: 0; list-style: none; font-size: var(--rf-tamanho-legenda);
+}
+.revisao .sinal li { display: contents; }
+.revisao .sinal li span { color: var(--suave); }
+.revisao .sinal li span::first-letter { text-transform: uppercase; }
 
-.revisao .relacionados { margin-top: 14px; font-size: 0.9rem; color: var(--suave); }
-.revisao .relacionados h4 {
-  margin-bottom: 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em;
-}
+.revisao .relacionados { margin-top: var(--rf-espaco-4); font-size: var(--rf-tamanho-corpo-pequeno); color: var(--suave); }
+.revisao .relacionados h4 { margin-bottom: var(--rf-espaco-1); font-size: var(--rf-tamanho-legenda); font-weight: var(--rf-peso-medio); }
 
 .revisao .decisao-anterior {
-  margin-top: 14px; padding: 10px 12px; border-radius: 10px;
-  background: var(--reef); font-size: 0.9rem;
+  margin-top: var(--rf-espaco-4); padding: var(--rf-espaco-2) var(--rf-espaco-3); border-radius: var(--rf-raio-medio);
+  background: var(--areia); font-size: var(--rf-tamanho-corpo-pequeno);
 }
 
-.revisao .cartao footer { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.revisao .cartao footer { display: flex; flex-direction: column; gap: var(--rf-espaco-3); margin-top: var(--rf-espaco-4); }
 .revisao .cartao textarea {
-  width: 100%; padding: 10px 12px; background: var(--branco);
-  border: 2px solid var(--borda); border-radius: 10px; resize: vertical;
+  width: 100%; padding: var(--rf-espaco-2) var(--rf-espaco-3); font-size: var(--rf-tamanho-corpo-pequeno);
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--rf-raio-medio); resize: vertical;
 }
-.revisao .acoes { display: flex; gap: 10px; }
-.revisao .botao-aprovar, .revisao .botao-rejeitar {
-  flex: 1; padding: 12px; border-radius: 10px; border: 2px solid transparent;
-  font: inherit; font-weight: 800; cursor: pointer;
+.revisao .cartao textarea:focus, .revisao .revisao-autor input:focus {
+  outline: 2px solid color-mix(in srgb, var(--acento) 40%, transparent); outline-offset: 0; border-color: var(--acento);
 }
-.revisao .botao-aprovar { background: var(--verde); color: var(--branco); }
-.revisao .botao-rejeitar { background: var(--branco); color: var(--alerta); border-color: var(--alerta); }
+.revisao .acoes { display: flex; justify-content: flex-end; gap: var(--rf-espaco-2); }
+.revisao .botao-aprovar, .revisao .botao-rejeitar, .revisao .botao-pequeno {
+  display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 0; margin: 0;
+  padding: 8px 16px; border: 1px solid transparent; border-radius: var(--rf-raio-medio);
+  font: inherit; font-size: var(--rf-tamanho-rotulo); font-weight: var(--rf-peso-medio); line-height: 1.3;
+  white-space: nowrap; text-transform: none; letter-spacing: normal; box-shadow: none; cursor: pointer;
+}
+.revisao .botao-aprovar { background: var(--verde); color: var(--accent-on); }
+.revisao .botao-aprovar:hover { background: var(--verde-escuro); }
+.revisao .botao-rejeitar { background: none; color: var(--alerta); border-color: color-mix(in srgb, var(--alerta) 45%, transparent); }
+.revisao .botao-rejeitar:hover { background: var(--alerta-fundo); }
+.revisao .botao-pequeno { background: none; color: var(--tinta); border-color: var(--line-2, var(--borda)); }
+.revisao .botao-pequeno::first-letter { text-transform: uppercase; }
+.revisao .botao-pequeno:hover { background: var(--areia); }
+.revisao button:disabled { opacity: .6; cursor: default; }
 
 /* ----------------------------------------------------------- lotes do dia --- */
 
-.revisao .revisao-lotes { margin-top: 36px; }
-.revisao .revisao-lotes h2 { font-size: 1.2rem; color: var(--verde-escuro); margin-bottom: 4px; }
-.revisao .campo-dica { color: var(--suave); font-size: 0.9rem; margin-top: 0; }
+.revisao .revisao-lotes { margin-top: var(--rf-espaco-8); }
+.revisao .revisao-lotes h2 { margin-bottom: var(--rf-espaco-1); font-size: var(--rf-tamanho-subtitulo); font-weight: var(--rf-peso-forte); }
+.revisao .campo-dica { margin-top: 0; color: var(--suave); font-size: var(--rf-tamanho-corpo-pequeno); }
 /* A tabela de lotes tem seis colunas, uma delas uma raiz de Merkle. A 390px ela
    nao cabe, e sem este container ela empurrava a pagina inteira de lado. Rola a
    tabela, nunca a tela. */
-.revisao .revisao-lotes .rolagem { overflow-x: auto; border-radius: 12px; }
+.revisao .revisao-lotes .rolagem { overflow-x: auto; border: 1px solid var(--borda); border-radius: var(--rf-raio-medio); background: var(--branco); }
 .revisao .revisao-lotes .rolagem table { min-width: 560px; }
-.revisao .revisao-lotes table {
-  width: 100%; border-collapse: collapse; background: var(--branco);
-  border-radius: 12px; overflow: hidden;
-}
+.revisao .revisao-lotes table { width: 100%; border-collapse: collapse; }
 .revisao .revisao-lotes th, .revisao .revisao-lotes td {
-  padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borda); font-size: 0.9rem;
+  padding: var(--rf-espaco-3) var(--rf-espaco-4); text-align: left; border-bottom: 1px solid var(--borda);
+  font-size: var(--rf-tamanho-corpo-pequeno); font-variant-numeric: tabular-nums;
 }
+.revisao .revisao-lotes tbody tr:last-child td { border-bottom: 0; }
 .revisao .revisao-lotes th {
-  background: var(--reef); font-size: 0.75rem; text-transform: uppercase;
-  letter-spacing: 0.03em; color: var(--suave); font-weight: 700;
+  background: none; font-size: var(--rf-tamanho-legenda); font-weight: var(--rf-peso-medio);
+  color: var(--suave); text-transform: none; letter-spacing: normal;
 }
-.revisao .botao-pequeno {
-  padding: 6px 12px; border-radius: 8px; border: 2px solid var(--verde);
-  background: var(--branco); color: var(--verde-escuro); font: inherit;
-  font-weight: 700; cursor: pointer;
-}
-.revisao .ancorado { color: var(--verde); font-weight: 700; }
+.revisao .revisao-lotes th::first-letter { text-transform: uppercase; }
+.revisao .ancorado { color: var(--acento); font-weight: var(--rf-peso-medio); }
 
 @media (max-width: 720px) {
-  .revisao .revisao-numeros { grid-template-columns: repeat(2, 1fr); }
-  .revisao .acoes { flex-direction: column; }
+  .revisao .revisao-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .revisao .numero-caixa + .numero-caixa { border-left: 0; }
+  .revisao .numero-caixa { border-top: 1px solid var(--borda); }
+  .revisao .numero-caixa:nth-child(-n + 2) { border-top: 0; }
+  .revisao .numero-caixa:nth-child(even) { border-left: 1px solid var(--borda); }
+  .revisao .numero-caixa:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .revisao .revisao-exemplo { flex-direction: column; }
+  .revisao .cartao { padding: var(--rf-espaco-4); }
+  .revisao .cartao header { flex-wrap: wrap; }
+  .revisao .dados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .revisao .acoes > * { flex: 1; }
 }
 
 /* Como está a ligação com a base compartilhada. Informação, não alarme: por

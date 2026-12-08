@@ -34,13 +34,11 @@
   padding-bottom: 2px;
 }
 .pn-stepchip {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
+  font-weight: 600;
   color: var(--t3);
 }
-/* A frase-título de cada tela, em Fraunces, como no protótipo aprovado. */
+/* A frase-título de cada tela. */
 .pn-shead h1 {
   font-family: var(--fd);
   font-size: clamp(26px, 3.2vw, 40px);
@@ -71,7 +69,8 @@
   border: 1px solid var(--line);
   border-radius: var(--rl);
   padding: 20px;
-  box-shadow: var(--sh);
+  /* Cartões são planos: só a borda separa (regra da marca). */
+  box-shadow: none;
   min-width: 0;
 }
 .pn-card.pad-s { padding: 16px; }
@@ -85,9 +84,12 @@
 .pn-card-t {
   font-family: var(--fu);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.012em;
   margin: 0;
+  /* A regra antiga de `h3` (estilos/styles.css) pinta o título com a cor do
+     tema claro; no escuro ele sumia. */
+  color: var(--t1);
 }
 .pn-card-n {
   font-size: 12.5px;
@@ -107,9 +109,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
 }
 .pn-sect-lab::after {
@@ -140,8 +140,8 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  padding: 3px 9px 3px 7px;
-  border-radius: 999px;
+  padding: 2px 8px 2px 7px;
+  border-radius: var(--rs);
   border: 1px solid;
   white-space: nowrap;
 }
@@ -212,7 +212,6 @@
   border: 1px solid var(--line);
   border-radius: var(--rm);
   overflow: hidden;
-  box-shadow: var(--sh);
 }
 .pn-ledger-row {
   display: grid;
@@ -253,9 +252,7 @@
   font-variant-numeric: tabular-nums;
 }
 .pn-fig .l {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
   line-height: 1.4;
 }
@@ -270,7 +267,6 @@
   border: 1px solid var(--line);
   border-radius: var(--rm);
   overflow: hidden;
-  box-shadow: var(--sh);
 }
 .pn-figrow > div {
   background: var(--deep);
@@ -285,19 +281,19 @@
   gap: 12px;
   align-items: start;
   border-radius: var(--rm);
-  padding: 13px 15px;
-  font-size: 12.5px;
-  line-height: 1.55;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: var(--rf-tamanho-legenda);
+  line-height: 1.6;
   border: 1px solid;
 }
 .pn-note .ni {
-  width: 20px;
+  width: 16px;
   height: 20px;
-  border-radius: 50%;
   display: grid;
   place-items: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   flex: none;
   margin-top: 1px;
 }
@@ -311,16 +307,13 @@
   border-color: var(--line-2);
   color: var(--t2);
 }
-.pn-note.i .ni { background: var(--reef); color: var(--t2); }
+.pn-note.i .ni { color: var(--t3); }
 .pn-note.w {
   background: color-mix(in srgb, var(--warn) 9%, transparent);
   border-color: color-mix(in srgb, var(--warn) 32%, transparent);
   color: var(--t2);
 }
-.pn-note.w .ni {
-  background: color-mix(in srgb, var(--warn) 17%, transparent);
-  color: var(--warn);
-}
+.pn-note.w .ni { color: var(--warn); }
 .pn-note b { color: var(--foam); }
 .pn-note.w b { color: var(--warn-strong); }
 
@@ -332,13 +325,13 @@
   gap: 7px;
   place-items: center;
   text-align: center;
-  padding: 30px 18px;
-  border: 1px dashed var(--line-2);
+  padding: var(--rf-espaco-8) var(--rf-espaco-4);
+  border: 0;
   border-radius: var(--rm);
-  background: var(--empty-bg);
+  background: none;
 }
-.pn-empty .t { font-size: 13.5px; font-weight: 600; color: var(--t2); }
-.pn-empty .d { font-size: 12px; color: var(--t4); max-width: 42ch; }
+.pn-empty .t { font-size: var(--rf-tamanho-corpo-pequeno); font-weight: var(--rf-peso-medio); color: var(--t2); }
+.pn-empty .d { font-size: var(--rf-tamanho-legenda); color: var(--t4); max-width: 42ch; }
 
 /* ----------------------------------------------------------- tabelas --- */
 .pn-tbl-wrap {
@@ -355,9 +348,7 @@
 }
 .pn-tbl-wrap thead th {
   text-align: left;
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
   font-weight: 600;
   padding: 11px 14px;
@@ -391,19 +382,21 @@
 /* --------------------------------------------------------- formulário --- */
 .pn-field { display: grid; gap: 6px; margin-bottom: 14px; }
 .pn-field > label {
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--t4);
+  font-size: var(--rf-tamanho-legenda);
+  font-weight: var(--rf-peso-medio);
+  color: var(--t3);
+  /* A regra antiga de `label` (estilos/styles.css) põe caixa alta e
+     espaçamento; aqui o rótulo é frase normal. */
+  text-transform: none;
+  letter-spacing: normal;
+  margin: 0;
 }
 /* Ficha: rotulo micro em cima, dado embaixo. Nao usa `<label>` porque nao ha
    campo do outro lado, e rotulo que nao leva o foco a lugar nenhum so atrapalha
    quem navega por teclado. */
 .pn-bloco-det { margin-top: 14px; display: grid; gap: 5px; }
 .pn-bloco-det > span {
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
 }
 
@@ -421,9 +414,7 @@
 }
 .pn-fs > legend {
   padding: 0;
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
 }
 .pn-fs > .pn-check + .pn-check { margin-top: -2px; }
@@ -502,11 +493,12 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
   background: var(--accent);
   color: var(--accent-on);
   border: 0;
-  border-radius: 999px;
-  padding: 10px 18px;
+  border-radius: var(--rm);
+  padding: 10px 16px;
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--rf-tamanho-rotulo);
+  font-weight: var(--rf-peso-medio);
+  white-space: nowrap;
 }
 .pn-btn:hover { background: var(--accent-h); }
 .pn-btn.ghost {
@@ -540,43 +532,43 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
 .pn-meter.alerta i { background: var(--warn); }
 
 /* -------------------------------------------------- navegação de etapa --- */
+/* Uma linha no fim da tela, sem cartão: anterior à esquerda, próxima à
+   direita. */
 .pn-stepnav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rf-espaco-4);
+  margin-top: var(--rf-espaco-2);
+  padding-top: var(--rf-espaco-4);
+  border-top: 1px solid var(--line);
 }
 .pn-snav {
   display: grid;
   gap: 3px;
-  background: var(--deep);
-  border: 1px solid var(--line);
+  background: none;
+  border: 0;
   border-radius: var(--rm);
-  padding: 13px 16px;
+  padding: var(--rf-espaco-2) var(--rf-espaco-3);
+  margin: 0 calc(var(--rf-espaco-3) * -1);
   cursor: pointer;
   text-align: left;
   color: var(--t2);
   font: inherit;
-  box-shadow: var(--sh);
   min-width: 0;
 }
-.pn-snav:hover:not(:disabled) {
-  border-color: var(--line-3);
-  background: var(--tide);
-}
+.pn-snav:hover:not(:disabled) { background: var(--tide); }
+.pn-snav:hover:not(:disabled) .t { color: var(--accent-ink); }
 .pn-snav .d {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
 }
 .pn-snav .t {
   font-family: var(--fu);
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--foam);
   letter-spacing: -0.012em;
   overflow: hidden;
@@ -584,7 +576,8 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
 }
 .pn-snav.next { text-align: right; }
 .pn-snav.next .d { justify-content: flex-end; }
-.pn-snav:disabled { opacity: 0.35; cursor: not-allowed; }
+/* Na ponta do ciclo o botão some, mas guarda o lugar: o outro não muda de lado. */
+.pn-snav:disabled { visibility: hidden; }
 
 /* ------------------------------------------------- numeros e rotulos --- */
 /* Moravam na folha do Dashboard. Sao usados por quase toda tela, e cada tela
@@ -602,9 +595,7 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
   color: var(--t1);
 }
 .pn-kpi .l {
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: var(--rf-tamanho-legenda);
   color: var(--t4);
   line-height: 1.4;
 }
@@ -613,10 +604,8 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
 
 /* Chave curta em caixa alta, com o tom semantico do estado. */
 .pn-fk {
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 700;
+  font-size: var(--rf-tamanho-legenda);
+  font-weight: 600;
 }
 .pn-fk.ok { color: var(--ok); }
 .pn-fk.warn { color: var(--warn); }
@@ -626,6 +615,28 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
 /* Hash e comando longos: o chip ocupa a linha inteira e o texto trunca dentro
    dele, em vez de esticar o dialogo. */
 .pn-chip-largo { width: 100%; }
+/* Sem isto o texto do chip não encolhe (item de flex não passa do próprio
+   conteúdo), e um hash longo empurrava a janela de lado. */
+.pn-hashchip span { min-width: 0; }
+
+/* Na janela de detalhe o hash aparece inteiro, quebrando onde precisar: ali a
+   pessoa está conferindo, e "5a1v…gHgzY4" não se confere. O botão de copiar
+   fica no canto de cima. Nos cartões continua cortado com "…". */
+.modal .pn-chip-largo {
+  align-items: flex-start;
+  padding: var(--rf-espaco-2) var(--rf-espaco-3);
+}
+.modal .pn-chip-largo > span {
+  flex: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  line-height: 1.55;
+}
+.modal .pn-chip-largo > button { margin-top: 2px; }
+/* Nada dentro da janela rola de lado: o conteúdo se ajusta à largura dela. */
+.modal .modal-corpo { overflow-x: hidden; }
+.modal .pn-bloco-det + .pn-note { margin-top: var(--rf-espaco-4); }
 
 .pn-acoes-linha {
   display: flex;
@@ -689,6 +700,5 @@ textarea.pn-inp { min-height: 90px; resize: vertical; line-height: 1.5; }
 }
 @media (max-width: 620px) {
   .pn-g2 { grid-template-columns: minmax(0, 1fr); }
-  .pn-stepnav { grid-template-columns: minmax(0, 1fr); }
   .pn-card { padding: 16px; }
 }

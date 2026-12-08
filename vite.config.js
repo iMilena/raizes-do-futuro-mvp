@@ -11,15 +11,16 @@ import { resolve } from 'node:path';
    São apps separados de propósito. O catador instala só "Coleta" na tela
    inicial, e o bundle que ele baixa em 3G de ilha não carrega o painel, os
    gráficos, o cofre multisig e a tela de revisão junto. */
-/* As três fontes que a capa da landing usa na primeira tela. Sem isto, o
-   navegador só descobre os arquivos depois de baixar e ler o CSS, e o texto da
-   capa (que é o maior elemento pintado, e portanto o LCP) espera essa ida e
-   volta a mais. Com o preload, a fonte começa a descer junto com o CSS. Só na
-   página principal: o app de campo e a revisão não usam estas fontes. */
+/* As duas fontes da marca (src/marca/fontes.js), no recorte latino que o
+   português e o espanhol usam. Sem isto, o navegador só descobre os arquivos
+   depois de baixar e ler o CSS, e o texto da primeira tela (o maior elemento
+   pintado, e portanto o LCP) espera essa ida e volta a mais. Com o preload, a
+   fonte começa a descer junto com o CSS. Só na página principal: o app de
+   campo e a revisão são entradas próprias e carregam a fonte pelo CSS. */
 const FONTES_DA_CAPA = [
+  /geist-latin-wght-normal-.*\.woff2$/,
+  /geist-mono-latin-wght-normal-.*\.woff2$/,
   /fraunces-latin-wght-normal-.*\.woff2$/,
-  /manrope-latin-wght-normal-.*\.woff2$/,
-  /jetbrains-mono-latin-400-normal-.*\.woff2$/,
 ];
 function preloadFontesDaCapa() {
   return {

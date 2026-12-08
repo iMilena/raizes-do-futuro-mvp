@@ -1117,7 +1117,7 @@ export function StoreProvider({ children }) {
 
      Local-first de propósito: o app já renderizou com o estado local antes de
      qualquer rede acontecer. Sem public/supabase.json, nada disto roda e o app
-     é 100% offline. Ver SUPABASE.md e src/lib/sincronizacao.js.
+     é 100% offline. Ver docs/SUPABASE.md e src/lib/sincronizacao.js.
   ------------------------------------------------------------------------ */
   const [nuvemAtiva, setNuvemAtiva] = useState(false);
   const [fila, setFila] = useState(0);

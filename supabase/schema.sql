@@ -198,7 +198,7 @@ create index if not exists idx_propostas_status on propostas(status);
 --   · o dinheiro é simulado.
 --
 -- Para operar com famílias reais é OBRIGATÓRIO trocar por Supabase Auth com
--- papéis (coletor, validador, família) — o esboço está no fim do SUPABASE.md.
+-- papéis (coletor, validador, família) — o esboço está no fim do docs/SUPABASE.md.
 -- ===========================================================================
 
 alter table familias   enable row level security;

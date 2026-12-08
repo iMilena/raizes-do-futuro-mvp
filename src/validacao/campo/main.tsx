@@ -6,7 +6,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import AppCampo from './AppCampo.js';
-import '@fontsource-variable/manrope';
+import '../../marca/index.js'; // fontes e tokens da marca
 import './estilos/campo.css';
 
 ReactDOM.createRoot(document.getElementById('raiz')!).render(

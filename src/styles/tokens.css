@@ -36,6 +36,10 @@
   /* Gráficos: as três fatias da divisão, validadas para daltonismo e
      contraste. Nunca aparecem sem rótulo ou legenda ao lado. */
   --c-renda:#2F7A4F; --c-inf:#C27A22; --c-op:#3D6FC0; --c-neutral:rgba(21,36,29,.14);
+  /* Texto sobre cada bloco do gráfico de divisão (contraste >= 4,5:1), e os
+     dois cinzas da origem do dinheiro, que não disputam com a divisão. */
+  --c-renda-on:#FFFFFF; --c-inf-on:#15241D; --c-op-on:#FFFFFF;
+  --c-orig-1:#8E9C94; --c-orig-2:#C9D0CB; --c-orig-1-on:#15241D; --c-orig-2-on:#15241D;
   --page-bg:linear-gradient(#F5F1E7,#F5F1E7);
   --rail-bg:#FFFDF8;
   --topbar-bg:rgba(245,241,231,.88);
@@ -45,14 +49,14 @@
   --empty-bg:#FAF7EF; --ov-bg:rgba(18,22,20,.5);
   --sh:0 1px 2px rgba(21,36,29,.05),0 8px 24px rgba(21,36,29,.05);
 
-  /* Tipografia. As três famílias são servidas pelo próprio domínio, via
-     @fontsource (ver src/estilos/fontes.js), e não pelo Google Fonts: o nome
-     que o @fontsource registra para as variáveis traz o sufixo "Variable", daí
-     ele vir primeiro na pilha, com a versão estática logo atrás. */
-  --fd:"Fraunces Variable","Fraunces","Iowan Old Style",Georgia,serif;
-  --fu:"Manrope Variable","Manrope","Helvetica Neue",Arial,sans-serif;
-  --fm:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --rs:6px; --rm:10px; --rl:14px;
+  /* Tipografia: apelidos das fontes da marca (src/marca/variaveis.css). Código
+     novo usa --rf-fonte e --rf-fonte-mono direto; estes nomes curtos saem
+     quando o painel for migrado. */
+  --fd:var(--rf-fonte);
+  --fu:var(--rf-fonte);
+  --fm:var(--rf-fonte-mono);
+  /* Raios do painel, ligados aos da marca: pequeno 4, médio 6, grande 8. */
+  --rs:var(--rf-raio-pequeno); --rm:var(--rf-raio-medio); --rl:var(--rf-raio-grande);
 }
 
 /* TEMA ESCURO (grafite): do sistema, enquanto o visitante não escolheu claro */
@@ -71,6 +75,8 @@
     --d1:#D7DCD9; --d2:#959C97; --d3:#656D67;
     --on-d1:#151816; --on-d2:#151816; --on-d3:#F2F5F3;
     --c-renda:#35A07F; --c-inf:#C97F28; --c-op:#5B8EE0; --c-neutral:rgba(255,255,255,.12);
+    --c-renda-on:#0B1A11; --c-inf-on:#0B1A11; --c-op-on:#0B1A11;
+    --c-orig-1:#8A948D; --c-orig-2:#4A524D; --c-orig-1-on:#0B1A11; --c-orig-2-on:#EEF1ED;
     --page-bg:linear-gradient(#111413,#111413);
     --rail-bg:#181C1A;
     --topbar-bg:rgba(17,20,19,.88);
@@ -97,6 +103,8 @@
   --d1:#D7DCD9; --d2:#959C97; --d3:#656D67;
   --on-d1:#151816; --on-d2:#151816; --on-d3:#F2F5F3;
   --c-renda:#35A07F; --c-inf:#C97F28; --c-op:#5B8EE0; --c-neutral:rgba(255,255,255,.12);
+    --c-renda-on:#0B1A11; --c-inf-on:#0B1A11; --c-op-on:#0B1A11;
+    --c-orig-1:#8A948D; --c-orig-2:#4A524D; --c-orig-1-on:#0B1A11; --c-orig-2-on:#EEF1ED;
   --page-bg:linear-gradient(#111413,#111413);
   --rail-bg:#181C1A;
   --topbar-bg:rgba(17,20,19,.88);

@@ -48,18 +48,16 @@
   --rf-color-border-soft: #eeeeee;
 
   /* ---- Tipografia ---- */
-  --rf-font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style",
-    Georgia, serif;
-  --rf-font-family:
-    "Manrope Variable", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  --rf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo,
-    monospace;
-  --rf-font-weight-regular: 400;
-  --rf-font-weight-medium: 500;
-  --rf-font-weight-semibold: 600;
-  --rf-font-weight-bold: 700;
-  --rf-font-weight-extrabold: 800;
+  /* Apelidos das fontes e pesos da marca (src/marca/variaveis.css). A marca só
+     tem três pesos: os nomes "bold" e "extrabold" apontam para o 600. */
+  --rf-font-display: var(--rf-fonte);
+  --rf-font-family: var(--rf-fonte);
+  --rf-font-mono: var(--rf-fonte-mono);
+  --rf-font-weight-regular: var(--rf-peso-normal);
+  --rf-font-weight-medium: var(--rf-peso-medio);
+  --rf-font-weight-semibold: var(--rf-peso-forte);
+  --rf-font-weight-bold: var(--rf-peso-forte);
+  --rf-font-weight-extrabold: var(--rf-peso-forte);
 
   /* ---- Medidas ---- */
   --rf-maxw: 1180px;

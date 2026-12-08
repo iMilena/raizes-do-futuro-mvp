@@ -3,8 +3,9 @@ import { useStore, fmt, trunc, disponivelCofre, BONUS_POR_CRIANCA, PROVIDER_CART
 import { useToast, Modal } from '../componentes/ui.jsx';
 import {
   Card, CardCabecalho, CardNota, Campo, Botao, Grade, Nota, Pill, Vazio,
-  Secao, RotuloSecao, Ledger, LedgerLinha, LinkAuditoria, HashChip, Mono,
+  Secao, Ledger, LedgerLinha, LinkAuditoria, HashChip, Mono, Fig,
 } from '../painel/ui/primitivos.jsx';
+import { Icon } from '../painel/ui/Icones.jsx';
 import { TelaCabecalho } from '../painel/ui/TelaCabecalho.jsx';
 import { useDestaque } from '../componentes/demo.jsx';
 import { hashRelatorio, comandoAncoragem, assinaturaValida, urlExplorer, REDE_ANCORAGEM } from '../lib/ancoragem.js';
@@ -153,10 +154,9 @@ function Contestacoes() {
 
   return (
     <Secao>
-      <RotuloSecao>Contestações das famílias</RotuloSecao>
       <Card>
         <CardCabecalho
-          titulo="O que a família discordou"
+          titulo="Contestações das famílias"
           acessorio={
             abertas.length
               ? <Pill tom="warn">{abertas.length} aberta{abertas.length === 1 ? '' : 's'}</Pill>
@@ -313,6 +313,8 @@ export default function Validacao() {
     );
   };
 
+  const contestacoesAbertas = (state.contestacoes || []).filter(c => c.status === 'aberta').length;
+
   return (
     <div className="pn-screen">
       <TelaCabecalho area="Operação · Equipe de território" titulo="A comprovação é presencial. O painel só guarda o resultado.">
@@ -320,16 +322,27 @@ export default function Validacao() {
         proposto. <b>Nada é liberado por uma pessoa sozinha.</b>
       </TelaCabecalho>
 
-      <Grade colunas="5-8">
-        {/* ---------------- 1 · coletas ---------------- */}
-        <Secao className={focoColetas + focoRel}>
-          <RotuloSecao>1 · Coletas aguardando verificação ambiental</RotuloSecao>
-          <Card>
+      {/* O que está esperando a equipe, numa linha só: é o que se lê primeiro. */}
+      <div className="pn-figrow pn-val-resumo">
+        <Fig rotulo="Coletas a verificar" valor={pendentes.length} />
+        <Fig rotulo="Comprovações a validar" valor={comprovadas.length} />
+        <Fig rotulo="Contestações abertas" valor={contestacoesAbertas} />
+        <Fig rotulo="Livre no cofre para novas propostas" valor={fmt(livre)} />
+      </div>
+
+      <Grade colunas={2} className="pn-val-filas">
+        {/* ---------------- coletas ---------------- */}
+        <Secao className={focoColetas}>
+          <Card className="pn-val-fila">
+            <CardCabecalho
+              titulo="Coletas aguardando verificação ambiental"
+              acessorio={pendentes.length > 0 && <Pill tom="warn">{pendentes.length} pendente{pendentes.length === 1 ? '' : 's'}</Pill>}
+            />
             {/* O botão abaixo é o caminho antigo: um clique, sem evidência anexada.
                 Continua aqui porque a operação trabalha com ele hoje e aposentá-lo é
                 decisão de campo, não de código. O caminho novo, com foto, hash
                 perceptual, assinatura do aparelho e conferência humana, está na aba
-                Conferência (módulo de Validação de Coleta, ver VALIDACAO.md). */}
+                Conferência (módulo de Validação de Coleta, ver docs/VALIDACAO.md). */}
             <Nota tipo="w" icone="alert">
               <b>Validação por confiança.</b> Este botão marca a coleta como validada sem
               evidência anexada. As coletas registradas pelo app de campo trazem foto,
@@ -337,35 +350,106 @@ export default function Validacao() {
               <b>Conferência</b>.
             </Nota>
 
-            {pendentes.length === 0 && (
-              <Vazio
-                titulo="Nenhuma coleta pendente"
-                dica="Registre uma nova ação na etapa Coletor."
-              />
-            )}
-            {pendentes.map(c => (
-              <div key={c.id} className="pn-item-validar">
-                <div className="pn-item-validar-top">
-                  <div>
+            <div className="pn-val-lista">
+              {pendentes.length === 0 && (
+                <Vazio
+                  titulo="Nenhuma coleta pendente"
+                  dica="Registre uma nova ação na etapa Coletor."
+                />
+              )}
+              {pendentes.map(c => (
+                <div key={c.id} className="pn-item-validar">
+                  <div className="pn-item-validar-info">
                     <b>{c.kg} kg · {c.material}</b>
-                    <div className="pn-hint">{c.coletor} · {c.local} · {c.data}</div>
+                    <span>{c.coletor} · {c.local} · {c.data}</span>
                   </div>
-                  <Pill tom="warn">pendente</Pill>
+                  <Botao pequeno onClick={() => validarColeta(c)}>
+                    Validar pelos critérios de verificação
+                  </Botao>
                 </div>
-                <Botao style={{ marginTop: 12 }} onClick={() => validarColeta(c)}>
-                  Validar pelos critérios de verificação
-                </Botao>
-              </div>
-            ))}
+              ))}
+            </div>
           </Card>
+        </Secao>
 
-          <RotuloSecao>Emitir Relatório de Circularidade</RotuloSecao>
-          <Card>
-            <Campo
-              id="val-periodo"
-              rotulo="Período"
-              dica="Este texto entra no hash do relatório, então ele descreve exatamente o que foi ancorado."
-            >
+        {/* ---------------- comprovações ---------------- */}
+        <Secao className={focoComp}>
+          <Card className="pn-val-fila">
+            <CardCabecalho
+              titulo="Comprovações de saúde e educação"
+              acessorio={comprovadas.length > 0 && <Pill tom="wait">{comprovadas.length} aguardando</Pill>}
+            />
+            <CardNota>
+              O comprovante nunca sai do aparelho da família: o app calcula o SHA-256 e só o
+              hash é registrado. Ao validar, o cofre multisig <b>cria uma proposta</b> de
+              transferência, que ainda precisa de 2 das 3 assinaturas para executar.
+            </CardNota>
+
+            <div className="pn-val-lista">
+              {comprovadas.length === 0 && (
+                <Vazio
+                  titulo="Nenhuma comprovação aguardando validação"
+                  dica="As famílias enviam as fotos pela etapa App da Família."
+                />
+              )}
+
+              {comprovadas.map(({ f, c }) => {
+                const valor = BONUS_POR_CRIANCA * f.criancas;
+                const reserva = !f.carteira || livre < valor;
+                return (
+                  <div key={c.id} className="pn-item-validar pn-item-validar--bloco">
+                    <div className="pn-item-validar-info">
+                      <b>{f.resp}</b>
+                      <span>{c.tipo} · {f.criancas} criança(s) · bônus previsto: {fmt(valor)} · {c.mes}</span>
+                    </div>
+
+                    {c.evidHash && (
+                      <div title="SHA-256 real do documento, calculado no aparelho da família. O arquivo não foi enviado a lugar nenhum.">
+                        <HashChip
+                          texto={`evidência sha256: ${trunc(c.evidHash, 14, 14)}${c.arquivo ? ` · ${c.arquivo}` : ''}`}
+                          copia={c.evidHash}
+                          rotulo="Copiar hash da evidência"
+                        />
+                      </div>
+                    )}
+
+                    {reserva && (
+                      <Nota tipo="w" icone="alert">
+                        {!f.carteira ? `Família sem conta ${PROVIDER_CARTEIRA}` : 'Cofre sem saldo livre'}:
+                        o bônus será <b>reservado</b>, não perdido.
+                      </Nota>
+                    )}
+
+                    <Botao pequeno onClick={() => validarCondicao(f, c)}>
+                      {reserva ? 'Validar e reservar bônus' : 'Validar e criar proposta no cofre'}
+                    </Botao>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* A regra de governança fica no pé da fila que ela governa, e não
+                numa caixa à parte competindo com o trabalho. */}
+            <p className="pn-val-rodape">
+              <Icon name="shield" className="sm" />
+              <span>
+                <b>Governança.</b> Cada comprovação passa por dois agentes da equipe de território; a
+                liberação do dinheiro exige <b>2 de 3 assinaturas</b> no cofre (equipe de território,
+                verificação ambiental e Representante Comunitário); auditoria trimestral por parceiro externo; a
+                família tem canal de recurso com resposta em até 15 dias.
+              </span>
+            </p>
+          </Card>
+        </Secao>
+      </Grade>
+
+      {/* ---------------- relatório ---------------- */}
+      <Secao className={focoRel}>
+        <Card>
+          <CardCabecalho titulo="Emitir Relatório de Circularidade" />
+          <CardNota>Este texto entra no hash do relatório, então ele descreve exatamente o que foi ancorado.</CardNota>
+          <div className="pn-val-emitir">
+            <Campo id="val-periodo" rotulo="Período">
               <input
                 id="val-periodo"
                 className="pn-inp"
@@ -373,107 +457,26 @@ export default function Validacao() {
                 onChange={e => setPeriodo(e.target.value)}
               />
             </Campo>
-            <Botao tom="ghost" style={{ width: '100%' }} onClick={emitir}>
+            <Botao tom="ghost" onClick={emitir}>
               Consolidar coletas validadas em relatório
             </Botao>
+          </div>
 
-            {state.relatorios.length === 0 && (
-              <p className="pn-hint" style={{ marginTop: 12 }}>Nenhum relatório emitido ainda.</p>
-            )}
-            {[...state.relatorios].reverse().map(r => (
-              <div key={r.id} className="pn-relatorio">
-                <div className="pn-relatorio-cab">
-                  <div>
-                    <strong>{r.periodo}</strong>
-                    <div className="pn-hint">{r.kg} kg · {r.acoes} ações de coleta</div>
-                  </div>
-                  <Mono style={{ color: 'var(--t4)' }}>{trunc(r.signature, 8, 8)}</Mono>
-                </div>
-                <Ancoragem relatorio={r} />
+          {state.relatorios.length === 0 && (
+            <p className="pn-hint pn-val-sem-relatorio">Nenhum relatório emitido ainda.</p>
+          )}
+          {[...state.relatorios].reverse().map(r => (
+            <div key={r.id} className="pn-relatorio">
+              <div className="pn-relatorio-cab">
+                <strong>{r.periodo}</strong>
+                <span className="pn-hint">{r.kg} kg · {r.acoes} ações de coleta</span>
+                <Mono className="pn-relatorio-sig">{trunc(r.signature, 8, 8)}</Mono>
               </div>
-            ))}
-          </Card>
-        </Secao>
-
-        {/* ---------------- 2 · comprovações ---------------- */}
-        <Secao className={focoComp}>
-          <RotuloSecao>2 · Comprovações de saúde e educação (dupla checagem)</RotuloSecao>
-          <Card>
-            <CardNota>
-              O comprovante nunca sai do aparelho da família: o app calcula o SHA-256 e só o
-              hash é registrado. Ao validar, o cofre multisig <b>cria uma proposta</b> de
-              transferência, que ainda precisa de 2 das 3 assinaturas para executar.
-            </CardNota>
-
-            <Ledger style={{ marginTop: 14 }}>
-              <LedgerLinha
-                chave="Livre no cofre para novas propostas"
-                valor={<Mono style={{ fontSize: 14, color: 'var(--foam)' }}>{fmt(livre)}</Mono>}
-              />
-            </Ledger>
-
-            {comprovadas.length === 0 && (
-              <div style={{ marginTop: 14 }}>
-                <Vazio
-                  titulo="Nenhuma comprovação aguardando validação"
-                  dica="As famílias enviam as fotos pela etapa App da Família."
-                />
-              </div>
-            )}
-
-            {comprovadas.map(({ f, c }) => {
-              const valor = BONUS_POR_CRIANCA * f.criancas;
-              const reserva = !f.carteira || livre < valor;
-              return (
-                <div key={c.id} className="pn-item-validar">
-                  <div className="pn-item-validar-top">
-                    <div>
-                      <b>{f.resp}</b>
-                      <div className="pn-hint">
-                        {c.tipo} · {f.criancas} criança(s) · bônus previsto: {fmt(valor)}
-                      </div>
-                    </div>
-                    <Pill tom="wait">{c.mes}</Pill>
-                  </div>
-
-                  {c.evidHash && (
-                    <div
-                      style={{ marginTop: 10 }}
-                      title="SHA-256 real do documento, calculado no aparelho da família. O arquivo não foi enviado a lugar nenhum."
-                    >
-                      <HashChip
-                        texto={`evidência sha256: ${trunc(c.evidHash, 14, 14)}${c.arquivo ? ` · ${c.arquivo}` : ''}`}
-                        copia={c.evidHash}
-                        rotulo="Copiar hash da evidência"
-                      />
-                    </div>
-                  )}
-
-                  {reserva && (
-                    <div style={{ marginTop: 10 }}>
-                      <Nota tipo="w" icone="alert">
-                        {!f.carteira ? `Família sem conta ${PROVIDER_CARTEIRA}` : 'Cofre sem saldo livre'}:
-                        o bônus será <b>reservado</b>, não perdido.
-                      </Nota>
-                    </div>
-                  )}
-
-                  <Botao style={{ marginTop: 12 }} onClick={() => validarCondicao(f, c)}>
-                    {reserva ? 'Validar e reservar bônus' : 'Validar e criar proposta no cofre'}
-                  </Botao>
-                </div>
-              );
-            })}
-          </Card>
-
-          <Nota tipo="i" icone="shield">
-            <b>Governança.</b> Cada comprovação passa por dois agentes da equipe de território; a
-            liberação do dinheiro exige <b>2 de 3 assinaturas</b> no cofre (equipe de território,
-            verificação ambiental e Representante Comunitário); auditoria trimestral por parceiro externo; a
-            família tem canal de recurso com resposta em até 15 dias.
-          </Nota>
-        </Secao>
-      </Grade>
+              <Ancoragem relatorio={r} />
+            </div>
+          ))}
+        </Card>
+      </Secao>
 
       <Contestacoes />
     </div>

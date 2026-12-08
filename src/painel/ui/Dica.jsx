@@ -32,6 +32,9 @@ export function CamadaDeDicas() {
       atual = null;
     };
     const posicionar = (x, y) => {
+      /* Mede no canto: perto da borda a dica encolheria antes de ser medida. */
+      tip.style.left = '0px';
+      tip.style.top = '0px';
       const nx = Math.min(x + 14, innerWidth - tip.offsetWidth - 10);
       const ny = Math.min(y + 14, innerHeight - tip.offsetHeight - 10);
       tip.style.left = nx + 'px';

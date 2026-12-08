@@ -329,7 +329,7 @@ try {
      entre cor e nome. O que se afirma continua sendo o mesmo: há um gráfico de
      quilos por semana e um de receita por fonte, cada um com mais de uma
      série. */
-  ok(await ev('return __t.conta(".pn-flow svg .band") >= 5'), 'diagrama de fluxo do resíduo aos destinos, em SVG');
+  ok(await ev('return __t.conta(".pn-flow .vg-div-seg") === 5'), 'divisão do dinheiro: origem (2 blocos) e destino (3 blocos)');
   ok(await ev('return __t.conta(".vg-bars .vg-bar") === 8'), 'barras: uma por semana, agosto e setembro');
   ok(await ev('return __t.conta(".vg-kpi") === 4'), 'quatro indicadores, cada um com a sua fonte');
   ok(await ev('return __t.tem("Ver o ciclo completo")'), 'botão do modo demo presente');
@@ -840,7 +840,7 @@ try {
   await espera(2200);
   await ev(HELPERS + ' return 1;');
   ok(await ev('return __t.tem("Para onde foi cada real de setembro")'), 'estado inválido é descartado e a seed é recriada');
-  ok(await ev('return __t.conta(".pn-flow svg .band") >= 5 && __t.conta(".vg-bars .vg-bar") === 8'), 'gráficos voltam a renderizar');
+  ok(await ev('return __t.conta(".pn-flow .vg-div-seg") === 5 && __t.conta(".vg-bars .vg-bar") === 8'), 'gráficos voltam a renderizar');
 
   /* ---------- 14a. ancoragem do relatório na Solana devnet ---------- */
   secao('14a. Ancoragem do relatório na Solana devnet');

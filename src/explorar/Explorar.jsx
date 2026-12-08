@@ -303,22 +303,12 @@ export function Explorar() {
       </div>
 
       <header className="ex-top">
-        <button
-          type="button"
-          className={`wave-btn${som ? ' on' : ''}`}
-          aria-label={som ? 'Desligar som ambiente' : 'Ligar som ambiente'}
-          aria-pressed={som}
-          onClick={() => ligarSom(!som)}
-        >
-          <svg viewBox="0 0 30 14" aria-hidden="true">
-            <path d={som ? 'M-8 7 Q-6 1 -4 7 T0 7 T4 7 T8 7 T12 7 T16 7 T20 7 T24 7 T28 7 T32 7' : 'M-8 7 L32 7'} />
-          </svg>
-          <span className="caps">Som</span>
-        </button>
         <a className="logo" href="#/explorar" onClick={voltarCapa} aria-label="Voltar ao início">
           <img src={logoRaizesUrl} alt="" />
-          <b>Raízes do Futuro</b>
-          <small>Do resíduo à infância</small>
+          <span className="logo-txt">
+            <b>Raízes do Futuro</b>
+            <small>Do resíduo à infância</small>
+          </span>
         </a>
         <div className="h-right">
           <a className="h-link" href={URL_SITE}>
@@ -327,10 +317,10 @@ export function Explorar() {
           <a className="h-link hide-m" href={URL_PAGINA_APP}>
             App da família
           </a>
-          <a className="h-link hide-m" href={URL_TREND}>
+          <a className="h-link hide-m hide-t" href={URL_TREND}>
             Trend Detective
           </a>
-          <a className="h-link hide-m" href={URL_PAINEL}>
+          <a className="h-link hide-m hide-t" href={URL_PAINEL}>
             Painel
           </a>
           <a className="h-link" href={`${URL_CONTATO}?tipo=investimento`}>
@@ -339,6 +329,25 @@ export function Explorar() {
           <SeletorIdioma className="acima-700" />
         </div>
       </header>
+
+      {/* Som ambiente: um ícone no canto de baixo, que liga e desliga. */}
+      <button
+        type="button"
+        className={`som-btn${som ? ' on' : ''}`}
+        aria-label={som ? 'Desligar som ambiente' : 'Ligar som ambiente'}
+        title={som ? 'Desligar som ambiente' : 'Ligar som ambiente'}
+        aria-pressed={som}
+        onClick={() => ligarSom(!som)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          {som ? (
+            <path className="onda" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+          ) : (
+            <path d="M16 9.5l5 5M21 9.5l-5 5" />
+          )}
+        </svg>
+      </button>
 
       <section className="capa" aria-hidden={entrou} inert={entrou ? '' : undefined}>
         <svg className="star fade-up" style={{ animationDelay: '.4s,.4s' }} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

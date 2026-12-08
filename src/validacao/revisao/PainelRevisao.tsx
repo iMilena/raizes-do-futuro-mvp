@@ -50,6 +50,41 @@ const PODE_REVISAR = new Set(['validador', 'gestor']);
 
 const AUTOR_PADRAO = 'coordenacao';
 
+/* Os detectores devolvem os detalhes com nomes de código (camelCase). Quem
+   revisa lê frases: cada nome conhecido ganha o seu rótulo, e um nome novo,
+   ainda sem rótulo, vira palavras soltas em vez de aparecer colado. */
+const ROTULOS_DETALHE: Record<string, string> = {
+  distanciaHamming: 'diferença entre as fotos (Hamming)',
+  limiar: 'limite',
+  registroParecido: 'registro parecido',
+  pesoDoOutroKg: 'peso do outro registro (kg)',
+  minutosDeDiferenca: 'minutos de diferença',
+  metrosDeDistancia: 'metros de distância',
+  diferencaDePeso: 'diferença de peso',
+  mesmoColetor: 'mesmo coletor',
+  minutosDesdeAColetaAnterior: 'minutos desde a coleta anterior',
+  pesoKg: 'peso (kg)',
+  kgPorMinuto: 'kg por minuto',
+  metrosPercorridos: 'metros percorridos',
+  kmPorHora: 'km por hora',
+  registroAnterior: 'registro anterior',
+  ocupacaoDaFoto: 'ocupação da foto',
+  kgPorQuadroCheio: 'kg por quadro cheio',
+  faixaEsperada: 'faixa esperada',
+  confianca: 'confiança',
+  minimoExigido: 'mínimo exigido',
+};
+
+function rotuloDetalhe(chave: string): string {
+  return ROTULOS_DETALHE[chave] ?? chave.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+}
+
+function valorDetalhe(valor: unknown): string {
+  if (valor === true) return 'sim';
+  if (valor === false) return 'não';
+  return String(valor);
+}
+
 function horaCurta(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {
     day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
@@ -208,7 +243,7 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   }, [lotes, ancoradora]);
 
   return (
-    <div className="revisao">
+    <div className={'revisao' + (embutido ? ' embutido' : '')}>
       {/* Dentro do painel, esta e a etapa 4 da jornada, e usa o mesmo cabecalho
           das outras oito. Na pagina autonoma (revisao.html) o publico chega
           direto pelo link, sem jornada em volta, e ai vale o titulo simples. */}
@@ -219,16 +254,12 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
         </TelaCabecalho>
       )}
 
-      <header className="revisao-topo">
-        <div>
-          {!embutido && <h1>Validação de Coleta</h1>}
-          {!embutido && <p>Registros que pediram conferência humana</p>}
-        </div>
-        <label className="revisao-autor">
-          quem está revisando
-          <input value={autor} onChange={e => setAutor(e.target.value)} />
-        </label>
-      </header>
+      {!embutido && (
+        <header className="revisao-topo">
+          <h1>Validação de Coleta</h1>
+          <p>Registros que pediram conferência humana</p>
+        </header>
+      )}
 
       <LinhaBase estado={estadoBase} aoAtualizar={() => void atualizarDaBase()} />
 
@@ -274,17 +305,27 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
         ))}
       </section>
 
-      <nav className="revisao-filtros">
-        {(['pendentes', 'decididos', 'todos'] as FiltroRevisao[]).map(opcao => (
-          <button
-            key={opcao}
-            className={'filtro' + (filtro === opcao ? ' ativo' : '')}
-            onClick={() => setFiltro(opcao)}
-          >
-            {opcao}
-          </button>
-        ))}
-      </nav>
+      {/* Filtro à esquerda, quem assina as decisões à direita: os dois valem
+          para a lista inteira logo abaixo. */}
+      <div className="revisao-barra">
+        <nav className="revisao-filtros" aria-label="Filtrar registros">
+          {(['pendentes', 'decididos', 'todos'] as FiltroRevisao[]).map(opcao => (
+            <button
+              key={opcao}
+              type="button"
+              className={'filtro' + (filtro === opcao ? ' ativo' : '')}
+              aria-pressed={filtro === opcao}
+              onClick={() => setFiltro(opcao)}
+            >
+              {opcao}
+            </button>
+          ))}
+        </nav>
+        <label className="revisao-autor">
+          quem está revisando
+          <input value={autor} onChange={e => setAutor(e.target.value)} />
+        </label>
+      </div>
 
       {erro && <div className="revisao-alerta">{erro}</div>}
 
@@ -296,12 +337,14 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
               Os registros chegam do app de campo (<code>campo.html</code>), que o catador usa
               na praia, sem internet.
             </p>
-            <button className="botao-pequeno" disabled={mexendoNoExemplo} onClick={() => void carregarExemplo()}>
-              {mexendoNoExemplo ? 'carregando…' : 'Carregar um dia de exemplo'}
-            </button>
-            <p className="campo-dica" style={{ marginTop: 10 }}>
-              O exemplo fica marcado como demonstração e pode ser removido a qualquer momento.
-            </p>
+            <div className="vazio-acao">
+              <button className="botao-pequeno" disabled={mexendoNoExemplo} onClick={() => void carregarExemplo()}>
+                {mexendoNoExemplo ? 'carregando…' : 'Carregar um dia de exemplo'}
+              </button>
+              <span className="campo-dica">
+                O exemplo fica marcado como demonstração e pode ser removido a qualquer momento.
+              </span>
+            </div>
           </div>
         )}
         {fila.length === 0 && guardados.length > 0 && (
@@ -369,13 +412,17 @@ interface PropsCartao {
 function CartaoRevisao({ item, assinaturaConfere, aoDecidir }: PropsCartao) {
   const [justificativa, setJustificativa] = useState('');
   const { conteudo, sinalizacoes, revisao } = item.registro;
+  const grave = sinalizacoes.some(s => s.gravidade === 'alta');
 
   return (
-    <article className={'cartao' + (sinalizacoes.some(s => s.gravidade === 'alta') ? ' grave' : '')}>
+    <article className={'cartao' + (grave ? ' grave' : '')}>
       <header>
         <h3>
           {conteudo.pesoKg} kg de {ROTULOS_MATERIAL[conteudo.classificacao.classeFinal]}
         </h3>
+        {sinalizacoes.length > 0 && (
+          <span className={'gravidade' + (grave ? ' alta' : '')}>{grave ? 'grave' : 'atenção'}</span>
+        )}
         <span className="quando">{horaCurta(conteudo.timestampDispositivo)}</span>
       </header>
 
@@ -410,7 +457,7 @@ function CartaoRevisao({ item, assinaturaConfere, aoDecidir }: PropsCartao) {
             {sinal.detalhes && (
               <ul>
                 {Object.entries(sinal.detalhes).map(([chave, valor]) => (
-                  <li key={chave}><span>{chave}</span>: {String(valor)}</li>
+                  <li key={chave}><span>{rotuloDetalhe(chave)}</span>{valorDetalhe(valor)}</li>
                 ))}
               </ul>
             )}

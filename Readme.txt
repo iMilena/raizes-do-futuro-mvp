@@ -127,7 +127,7 @@ Testes
   testes/validacao/                    207 testes em TypeScript (npm run test:validacao)
   modelo/testes/                       testes do pipeline em Python
 
-Documentação técnica completa: VALIDACAO.md
+Documentação técnica completa: docs/VALIDACAO.md
 
 
 NÚMEROS DO MODELO
