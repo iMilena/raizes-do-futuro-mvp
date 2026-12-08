@@ -216,9 +216,11 @@ try {
     const titulo = document.querySelector('.cartao h3') || document.querySelector('.revisao-lotes h2');
     return titulo && parseFloat(getComputedStyle(titulo).fontSize) > 17;
   `), 'os títulos internos não encolheram para a régua do painel');
+  /* O campo usa o corpo pequeno da marca (14px), como os outros campos do
+     painel; o vazamento que esta medida pega é o rótulo de 10px. */
   ok(await ev(`
     const campo = document.querySelector('.revisao-autor input');
-    return campo && parseFloat(getComputedStyle(campo).fontSize) >= 15
+    return campo && parseFloat(getComputedStyle(campo).fontSize) >= 14
       && getComputedStyle(campo).textTransform === 'none';
   `), 'o campo de quem revisa não virou rótulo do painel');
   ok(await ev(`

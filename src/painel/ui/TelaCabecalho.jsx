@@ -24,9 +24,10 @@ export function TelaCabecalho({ area, titulo, children }) {
 }
 
 /* ---------------------------------------------------------------------------
-   Os dois cartões do rodapé. A jornada é uma sequência, então sair de uma tela
-   pela porta certa vale mais do que voltar ao menu e procurar. Nas pontas o
-   botão fica desabilitado em vez de sumir, para a dupla não dançar de lugar.
+   A linha de etapas no fim da tela. A jornada é uma sequência, então sair de
+   uma tela pela porta certa vale mais do que voltar ao menu e procurar. Nas
+   pontas o botão fica desabilitado e invisível, mas guarda o lugar, para o
+   outro não mudar de lado.
 --------------------------------------------------------------------------- */
 export function NavEtapa({ anterior, proxima, aoIr }) {
   return (
