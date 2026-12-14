@@ -1,17 +1,19 @@
 /* ---------------------------------------------------------------------------
    A ponte entre o módulo de Validação de Coleta e a base compartilhada.
 
-   Três coisas, e só três:
+   O que passa por aqui:
      · TransporteSupabase: o celular do catador sobe a fila (enviar, jaRecebidos)
      · baixarEvidencias: o painel da coordenação puxa o que chegou
      · enviarRevisao: o painel grava a decisão da conferência
+     · enviarFoto / baixarFoto: a foto da coleta, no armazenamento privado,
+       só quando o envio de fotos está ligado (migração 08)
 
    Fala com o PostgREST direto, como src/lib/nuvem.js, e usa a MESMA sessão
    (src/lib/auth.js): o app de campo, o painel e a tela de revisão estão no mesmo
    domínio, e quem entrou num entrou em todos.
 
    As regras de quem pode o quê estão no banco, não aqui:
-   supabase/migracoes/07-evidencias-coleta.sql. Este arquivo só traduz as
+   supabase/migracoes/07-evidencias-coleta.sql e 08-fotos-coleta.sql. Este arquivo só traduz as
    respostas do banco para o que o sincronizador e as telas entendem.
 --------------------------------------------------------------------------- */
 import * as auth from '../../lib/auth.js';
@@ -24,10 +26,22 @@ import type { RespostaEnvio, TransporteSincronizacao } from '../sincronizacao/tr
 export type { ConfigSupabase };
 
 export const TABELA = 'evidencias_coleta';
+export const BUCKET_FOTOS = 'fotos-coleta';
+
+/**
+ * A configuração da nuvem, como o site a publica.
+ *
+ * `enviarFotos` fica desligado até alguém ligar de propósito (VITE_ENVIAR_FOTOS=sim
+ * na hospedagem), e isso só depois que o termo de consentimento cobrir a foto
+ * indo para a nuvem. Desligado, a foto continua só no celular, como sempre.
+ */
+export interface ConfigNuvem extends ConfigSupabase {
+  enviarFotos: boolean;
+}
 
 /* ------------------------------------------------------------ configuração --- */
 
-let configEmCache: Promise<ConfigSupabase | null> | null = null;
+let configEmCache: Promise<ConfigNuvem | null> | null = null;
 
 /**
  * Lê `supabase.json`, servido pelo site. Sem ele, não há nuvem, e o módulo
@@ -37,13 +51,15 @@ let configEmCache: Promise<ConfigSupabase | null> | null = null;
  * VITE_SUPABASE_ANON_KEY (ver vite.config.js), porque public/supabase.json não
  * vai para o git.
  */
-export function lerConfigNuvem(buscar: typeof fetch = fetch): Promise<ConfigSupabase | null> {
+export function lerConfigNuvem(buscar: typeof fetch = fetch): Promise<ConfigNuvem | null> {
   configEmCache ??= (async () => {
     try {
       const r = await buscar('./supabase.json', { cache: 'no-store' });
       if (!r.ok) return null;
-      const j = await r.json() as Partial<ConfigSupabase>;
-      return j.url && j.anonKey ? { url: j.url.replace(/\/$/, ''), anonKey: j.anonKey } : null;
+      const j = await r.json() as Partial<ConfigNuvem>;
+      if (!j.url || !j.anonKey) return null;
+      // Só `true` liga. Qualquer outra coisa (ausente, "sim", 1) deixa desligado.
+      return { url: j.url.replace(/\/$/, ''), anonKey: j.anonKey, enviarFotos: j.enviarFotos === true };
     } catch {
       return null;
     }
@@ -243,4 +259,107 @@ export async function enviarRevisao(
   if (!Array.isArray(r.corpo) || r.corpo.length !== 1) {
     throw new Error('A base não gravou a decisão. Só quem tem papel de validador ou gestor pode decidir.');
   }
+}
+
+/* ------------------------------------------------------------------ fotos --- */
+
+/** Caminho da foto no bucket: o id da coleta, e nada mais. */
+export function caminhoDaFoto(id: string): string {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) {
+    throw new Error(`id de coleta inválido para nome de foto: ${id}`);
+  }
+  return `${BUCKET_FOTOS}/${id}.jpg`;
+}
+
+async function chamarArmazenamento(
+  cfg: ConfigSupabase,
+  caminho: string,
+  init: RequestInit & { headers?: Record<string, string> },
+  buscar: typeof fetch = fetch,
+): Promise<Response> {
+  const token = await auth.token(cfg);
+  if (!token) throw new ErroTransporte('ninguém entrou neste aparelho; as fotos esperam o login', true);
+  try {
+    return await buscar(`${cfg.url}/storage/v1/${caminho}`, {
+      ...init,
+      headers: { apikey: cfg.anonKey, Authorization: `Bearer ${token}`, ...init.headers },
+    });
+  } catch (e) {
+    throw new ErroTransporte(`sem conexão com o armazenamento (${e instanceof Error ? e.message : String(e)})`, true);
+  }
+}
+
+/**
+ * O Storage do Supabase às vezes responde 400 com o código de verdade dentro do
+ * corpo (`{"statusCode":"409","error":"Duplicate"}`), e às vezes no próprio
+ * status. Lê os dois.
+ */
+async function situacaoDoArmazenamento(r: Response): Promise<{ codigo: number; mensagem: string }> {
+  const texto = await r.text().catch(() => '');
+  let corpo: Record<string, unknown> = {};
+  try { corpo = texto ? JSON.parse(texto) as Record<string, unknown> : {}; } catch { /* texto puro */ }
+  const doCorpo = Number(corpo['statusCode']);
+  const mensagem = String(corpo['message'] ?? corpo['error'] ?? texto).slice(0, 200);
+  return { codigo: Number.isFinite(doCorpo) && doCorpo > 0 ? doCorpo : r.status, mensagem };
+}
+
+export type ResultadoEnvioFoto =
+  | { situacao: 'enviada' }
+  /** O armazenamento já tinha a foto: um envio anterior chegou e a resposta se perdeu. */
+  | { situacao: 'ja-estava' }
+  /** Recusada por regra. Pode ser só cedo demais (o registro ainda não está na base). */
+  | { situacao: 'recusada'; motivo: string };
+
+/**
+ * Sobe a foto de uma coleta. Lança `ErroTransporte` em falha passageira (sem
+ * rede, sessão vencida, servidor fora, bucket que não existe).
+ *
+ * Nunca substitui: `x-upsert: false`, e o banco não tem policy de UPDATE.
+ */
+export async function enviarFoto(
+  cfg: ConfigSupabase,
+  id: string,
+  jpeg: Blob,
+  buscar?: typeof fetch,
+): Promise<ResultadoEnvioFoto> {
+  const r = await chamarArmazenamento(cfg, `object/${caminhoDaFoto(id)}`, {
+    method: 'POST',
+    headers: { 'content-type': 'image/jpeg', 'x-upsert': 'false', 'cache-control': '3600' },
+    body: jpeg,
+  }, buscar);
+  if (r.ok) return { situacao: 'enviada' };
+
+  const { codigo, mensagem } = await situacaoDoArmazenamento(r);
+  if (codigo === 409 || /duplicate|already exists/i.test(mensagem)) return { situacao: 'ja-estava' };
+  if (codigo === 401 || /jwt|token/i.test(mensagem)) {
+    throw new ErroTransporte('a sessão venceu; entre de novo', true);
+  }
+  if (/bucket not found/i.test(mensagem)) {
+    throw new ErroTransporte(
+      `o armazenamento ${BUCKET_FOTOS} não existe na base: aplique supabase/migracoes/08-fotos-coleta.sql`, true);
+  }
+  if (codigo >= 500 || codigo === 0 || codigo === 429) {
+    throw new ErroTransporte(`o armazenamento respondeu ${codigo}: ${mensagem}`, true);
+  }
+  return { situacao: 'recusada', motivo: `recusada pelo armazenamento (${codigo}): ${mensagem}` };
+}
+
+/**
+ * Baixa a foto de uma coleta, para quem confere (validador e gestor). Devolve
+ * `null` quando a foto não está lá: o envio de fotos pode estar desligado, o
+ * celular pode não ter mandado ainda, ou o prazo de guarda passou.
+ */
+export async function baixarFoto(
+  cfg: ConfigSupabase,
+  id: string,
+  buscar?: typeof fetch,
+): Promise<Blob | null> {
+  const r = await chamarArmazenamento(cfg, `object/authenticated/${caminhoDaFoto(id)}`, { method: 'GET' }, buscar);
+  if (r.ok) return r.blob();
+  const { codigo, mensagem } = await situacaoDoArmazenamento(r);
+  // Sem permissão de leitura o Storage também responde "não encontrado": quem
+  // não pode ver não fica sabendo se a foto existe.
+  if (codigo === 404 || codigo === 400 || /not found/i.test(mensagem)) return null;
+  if (codigo === 401 || codigo === 403) throw new Error('Só quem tem papel de validador ou gestor vê as fotos.');
+  throw new Error(`O armazenamento respondeu ${codigo}: ${mensagem}`);
 }

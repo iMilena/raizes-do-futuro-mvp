@@ -51,7 +51,11 @@ function preloadFontesDaCapa() {
    build escreve o arquivo. As duas são públicas por natureza (vão para o
    navegador de qualquer jeito); quem protege os dados são as policies do banco.
    Um public/supabase.json presente tem precedência: é o que se usa na máquina de
-   desenvolvimento. */
+   desenvolvimento.
+
+   VITE_ENVIAR_FOTOS=sim liga o envio da foto de cada coleta para o
+   armazenamento privado (migração 08). Fica desligado por padrão, e só deve ser
+   ligado depois que o termo de consentimento cobrir a foto saindo do celular. */
 function supabaseJsonDoAmbiente(env) {
   return {
     name: 'supabase-json-do-ambiente',
@@ -61,10 +65,11 @@ function supabaseJsonDoAmbiente(env) {
       const anonKey = env.VITE_SUPABASE_ANON_KEY?.trim();
       if (!url || !anonKey) return;
       if (existsSync(resolve(process.cwd(), 'public/supabase.json'))) return;
+      const enviarFotos = env.VITE_ENVIAR_FOTOS?.trim().toLowerCase() === 'sim';
       this.emitFile({
         type: 'asset',
         fileName: 'supabase.json',
-        source: JSON.stringify({ url, anonKey }),
+        source: JSON.stringify({ url, anonKey, enviarFotos }),
       });
     },
   };

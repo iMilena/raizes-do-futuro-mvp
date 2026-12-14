@@ -48,8 +48,9 @@ siga o [README do modelo](../modelo/README.md), que termina gravando
 
 ## Exportar as coletas para testar a IA
 
-Enquanto o envio à base compartilhada não está ligado, as coletas reais saem do
-celular por aqui. No app de campo: **Minhas coletas → Exportar para a
+Com o envio de fotos desligado (o padrão), as fotos reais saem do celular por
+aqui. Com ele ligado, a Conferência tem **baixar fotos para treinar a IA**, que
+monta o mesmo ZIP com as fotos que chegaram à base. No app de campo: **Minhas coletas → Exportar para a
 coordenação → Preparar arquivo**, e depois **Enviar** (WhatsApp, Drive, e-mail)
 ou **Salvar no celular** (vai para Downloads). Quando faltam 7 dias para alguma
 foto ser apagada pelo prazo, a tela inicial avisa e leva para a exportação.
@@ -229,6 +230,11 @@ alguém precisa olhar transformaria a revisão em carimbo.
 O prazo conta a partir da COLETA, não da gravação da linha, para registro
 reprocessado não ganhar prazo novo.
 
+Com o envio de fotos ligado, a cópia que subiu tem o prazo dela na nuvem (padrão
+90 dias, também contado da coleta, com a mesma exceção para registro sinalizado),
+e quem apaga é `scripts/expurgar-fotos.mjs` na rotina mensal. A cópia do aparelho
+continua com os 30 dias dela, tenha subido ou não.
+
 ### Nada pessoal atravessa para a cadeia
 
 O que sobe por dia é isto, e só isto:
@@ -341,7 +347,13 @@ tabela é `evidencias_coleta`
   (papel `coletor`). Sem entrar, nada sai do aparelho e a tela diz isso; a coleta
   continua funcionando igual. A sessão é a mesma do painel: mesmo domínio.
 - **Sobe o registro de evidência, não a foto.** A foto continua no aparelho, com
-  prazo, e sai só pela exportação.
+  prazo, e sai pela exportação. Com o envio de fotos ligado
+  (`VITE_ENVIAR_FOTOS=sim`, só depois do termo de consentimento), uma cópia
+  regravada sem EXIF sobe para um armazenamento privado **depois** que o registro
+  dela subiu ([`fotos.ts`](../src/validacao/sincronizacao/fotos.ts),
+  migração 08). Aí a Conferência ganha "ver foto" em cada cartão e um botão para
+  baixar o ZIP de treino com as fotos da base, no mesmo formato da exportação do
+  celular.
 - **Idempotente:** o id nasce no aparelho e o envio usa `on_conflict=id` com
   `ignore-duplicates`. Rede que cai no meio do envio não duplica.
 - **Um registro recusado não prende os outros:** se o lote volta recusado, o
@@ -375,9 +387,10 @@ Coisas que este módulo não resolve, e que é melhor estarem escritas:
 - **O modelo não está quantizado.** A quantização pós-treino quebra esta
   arquitetura, e o exportador a descarta automaticamente. Ele cabe no alvo de
   tamanho mesmo assim. Resolver de verdade é treino consciente de quantização.
-- **A coordenação não vê a foto no painel.** É consequência direta de a foto
-  ficar no aparelho. O painel mostra a evidência (distâncias, minutos, metros,
-  quilos) e o motivo; quando não bastar, o caminho é falar com a pessoa.
+- **Por padrão, a coordenação não vê a foto no painel.** É consequência direta de
+  a foto ficar no aparelho. O painel mostra a evidência (distâncias, minutos,
+  metros, quilos) e o motivo. Com o envio de fotos ligado, vê; ligar depende do
+  termo de consentimento cobrir isso (SUPABASE.md).
 - **Sem login, a conferência só vê o próprio navegador.** Com a base
   configurada e alguém de papel `validador` ou `gestor` conectado, ela vê o que
   os celulares enviaram.

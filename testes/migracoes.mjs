@@ -99,6 +99,15 @@ const MIGRACOES = [
     semEla: 'as coletas do celular ficam "a enviar" e a Conferência só vê o próprio navegador (o app tolera e diz qual migração falta)',
     mente: false,
   },
+  {
+    // A função é fechada para quem não é service_role: com a migração aplicada,
+    // a resposta é "permission denied" (existe); sem ela, "Could not find".
+    n: '08', arquivo: 'migracoes/08-fotos-coleta.sql',
+    sonda: 'rpc/fotos_coleta_vencidas?dias=1',
+    cria: 'armazenamento privado das fotos das coletas, com prazo',
+    semEla: 'com VITE_ENVIAR_FOTOS=sim as fotos ficam no celular "a enviar" (o app tolera e diz qual migração falta); desligado, nada muda',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {

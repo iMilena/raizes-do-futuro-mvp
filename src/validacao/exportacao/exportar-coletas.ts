@@ -1,8 +1,10 @@
 /* ---------------------------------------------------------------------------
-   Exportação das coletas do aparelho, para testar e retreinar a IA.
+   Exportação das coletas, para testar e retreinar a IA.
 
-   Enquanto o envio à base compartilhada não está ligado, este é o único caminho
-   pelo qual as coletas reais saem do celular. Sai um ZIP:
+   Dois usos. No celular, com o envio de fotos desligado (o padrão), é o único
+   caminho pelo qual as fotos reais saem do aparelho. No painel da coordenação,
+   com o envio ligado, o mesmo ZIP é montado com as fotos que chegaram à base
+   (opção `lerFoto`). Sai um ZIP:
 
      boipeba/<material>/<data>_<hora>_<id>.jpg   as fotos, já na pasta que o
                                                  treino lê (modelo/dados/boipeba)
@@ -46,6 +48,14 @@ export interface OpcoesExportacao {
   fusoHorario?: string;
   /** Chamado a cada foto, para a tela mostrar progresso. */
   aoProgredir?: (_feitas: number, _total: number) => void;
+  /**
+   * De onde vem a foto de cada coleta. Padrão: o banco do aparelho. O painel da
+   * coordenação passa a leitura do armazenamento da base. `undefined` ou
+   * `null` quer dizer "não tem foto"; lançar interrompe a exportação.
+   */
+  lerFoto?: (_id: string) => Promise<Blob | null | undefined>;
+  /** Por que falta a foto, como a planilha e o LEIA-ME dizem. Padrão: o prazo do aparelho. */
+  semFoto?: { planilha: string; leiaMe: string };
 }
 
 export interface ResumoExportacao {
@@ -85,6 +95,12 @@ export async function exportarColetas(
   /* Demonstração fica de fora: é encenação montada para a tela de conferência,
      e uma foto de exemplo no meio do retreino ensinaria o modelo a reconhecer
      o exemplo. */
+  const semFoto = opcoes.semFoto ?? {
+    planilha: `apagada (prazo de ${DIAS_RETENCAO_PADRAO} dias)`,
+    leiaMe: `apagada pelo prazo de ${DIAS_RETENCAO_PADRAO} dias`,
+  };
+  const lerFoto = opcoes.lerFoto ?? (async (id: string) => (await banco.lerFoto(id))?.arquivo);
+
   const registros = (await banco.listarRegistros())
     .filter(r => !r.demonstracao)
     .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
@@ -109,7 +125,7 @@ export async function exportarColetas(
     resumo.porMaterial[classificacao.classeFinal]++;
     if (classificacao.corrigidoPorHumano) resumo.corrigidas++;
 
-    const situacaoFoto = await incluirFoto(banco, guardado, quando, data, hora, opcoes, entradas);
+    const situacaoFoto = await incluirFoto(lerFoto, guardado, quando, data, hora, opcoes, entradas);
     if (situacaoFoto === 'apagada') resumo.semFoto++;
     else if (situacaoFoto === 'ilegivel') resumo.fotosIlegiveis++;
     else resumo.fotos++;
@@ -129,7 +145,7 @@ export async function exportarColetas(
       sinalizacoes.map(s => s.codigo).join(', '),
       revisao ? revisao.decisao : (sinalizacoes.length > 0 ? 'aguardando' : ''),
       situacaoFoto === 'apagada'
-        ? `apagada (prazo de ${DIAS_RETENCAO_PADRAO} dias)`
+        ? semFoto.planilha
         : situacaoFoto === 'ilegivel' ? 'não pôde ser lida' : situacaoFoto,
     ]);
 
@@ -142,7 +158,7 @@ export async function exportarColetas(
 
   entradas.push(
     texto(nomePlanilha, planilha(linhas), agora),
-    texto('LEIA-ME.txt', leiaMe(resumo, nomePlanilha, agora, formatar), agora),
+    texto('LEIA-ME.txt', leiaMe(resumo, nomePlanilha, agora, formatar, semFoto.leiaMe), agora),
   );
 
   return {
@@ -155,7 +171,7 @@ export async function exportarColetas(
 /* ------------------------------------------------------------------ foto --- */
 
 async function incluirFoto(
-  banco: BancoLocal,
+  lerFoto: NonNullable<OpcoesExportacao['lerFoto']>,
   guardado: RegistroGuardado,
   quando: Date,
   data: string,
@@ -163,12 +179,12 @@ async function incluirFoto(
   opcoes: OpcoesExportacao,
   entradas: EntradaZip[],
 ): Promise<string | 'apagada' | 'ilegivel'> {
-  const foto = await banco.lerFoto(guardado.id);
+  const foto = await lerFoto(guardado.id);
   if (!foto) return 'apagada';
 
   let preparada: Blob;
   try {
-    preparada = await opcoes.prepararFoto(foto.arquivo);
+    preparada = await opcoes.prepararFoto(foto);
   } catch (erro) {
     /* Não cai para a foto original: ela pode trazer GPS no EXIF, e é
        justamente isso que a preparação tira. Melhor faltar uma foto. */
@@ -206,6 +222,7 @@ function leiaMe(
   nomePlanilha: string,
   agora: Date,
   formatar: ReturnType<typeof formatadores>,
+  motivoSemFoto: string,
 ): string {
   const { data, hora } = formatar(agora);
   const porMaterial = CLASSES_MATERIAL
@@ -217,7 +234,7 @@ Gerada em ${data} às ${hora}
 
 Coletas: ${resumo.coletas}
 Fotos incluídas: ${resumo.fotos}
-Coletas sem foto (apagada pelo prazo de ${DIAS_RETENCAO_PADRAO} dias): ${resumo.semFoto}
+Coletas sem foto (${motivoSemFoto}): ${resumo.semFoto}
 Fotos que não puderam ser lidas: ${resumo.fotosIlegiveis}
 Coletas em que o catador corrigiu a IA: ${resumo.corrigidas}
 

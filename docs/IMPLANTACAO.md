@@ -67,6 +67,15 @@ select * from expurgar_vencidos();
 
 O expurgo apaga `familias`, `condicoes`, `extrato` e `propostas` daquela família. **Mantém** `transacoes` e `movimentos` (contabilidade pseudonimizada, base legal distinta do consentimento) e o registro do consentimento marcado com `expurgado_em` — que é a prova de que o ciclo foi cumprido.
 
+**3. Fotos das coletas** (só se o envio de fotos estiver ligado, migração 08). Na máquina do gestor, com a chave de serviço só no terminal:
+
+```bash
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs           # confere a lista
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs --apagar  # apaga
+```
+
+Apaga do armazenamento as fotos com mais de 90 dias desde a coleta, menos as de coleta sinalizada que ainda espera decisão. Os registros das coletas ficam. Detalhes em [SUPABASE.md](SUPABASE.md), "Fotos das coletas na nuvem".
+
 ---
 
 ## 3. O PIN da família
@@ -157,6 +166,10 @@ justamente o que nenhum teste consegue conferir.
       privacidade.** O padrão é 30 dias, contados da coleta, e a limpeza roda
       sozinha na abertura do app. Foto de registro sinalizado que ainda espera
       decisão fica guardada até alguém decidir.
+- [ ] **Só com o envio de fotos ligado (`VITE_ENVIAR_FOTOS=sim`):** o termo de
+      consentimento diz que a foto vai para o armazenamento da coordenação, para
+      conferir e treinar a IA, e por quanto tempo (padrão 90 dias); e a rotina
+      mensal inclui `scripts/expurgar-fotos.mjs`. **Sem o termo, não ligue.**
 - [ ] **Primeira semana com conferência manual em paralelo**, comparando o
       caderno com o app. É o que vai dizer se os limiares antifraude estão perto
       do certo: todos estão em valores de partida, nenhum foi calibrado com dado
@@ -164,10 +177,7 @@ justamente o que nenhum teste consegue conferir.
 
 ### O que ainda não está ligado
 
-- A fila sobe para um transporte **em memória**, não para o Supabase. O adaptador
-  é uma troca de uma linha, descrita em VALIDACAO.md, e precisa de uma migração
-  nova com a tabela de registros.
 - A ancoragem usa uma **ancoradora simulada**. A interface e os testes de
   contrato estão prontos para a equipe de blockchain plugar o contrato real.
-- O painel de revisão lê o **banco local do navegador** em que está aberto. Vira
-  base compartilhada na mesma troca do transporte.
+- O **envio das fotos** para a nuvem existe, mas fica desligado até o termo de
+  consentimento cobrir isso (ver a lista acima e SUPABASE.md).
