@@ -24,7 +24,11 @@ interface PropsInicio {
   diasAteApagar: number | null;
   aoExportar: () => void;
   /** Envio à base: sem projeto configurado, as coletas ficam só no aparelho. */
-  conta: { nuvemConfigurada: boolean; nome: string | null };
+  /**
+   * `fotosAEnviar` é null quando o envio de fotos está desligado, que é o
+   * padrão: aí a foto fica só no celular, e a tela não fala de foto.
+   */
+  conta: { nuvemConfigurada: boolean; nome: string | null; fotosAEnviar: number | null };
   aoEntrar: () => void;
   aoSair: () => void;
 }
@@ -87,7 +91,12 @@ export function TelaInicio({
 
         {podeEnviar && (
           <p className="campo-conta">
-            <span>Enviando como <b>{conta.nome}</b></span>
+            <span>
+              Enviando como <b>{conta.nome}</b>
+              {conta.fotosAEnviar !== null && (conta.fotosAEnviar > 0
+                ? ` · ${conta.fotosAEnviar} ${conta.fotosAEnviar === 1 ? 'foto' : 'fotos'} a enviar`
+                : ' · fotos em dia')}
+            </span>
             <button className="botao-voltar" onClick={aoSair}>sair</button>
           </p>
         )}

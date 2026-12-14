@@ -128,7 +128,7 @@ Migração: [`supabase/migracoes/07-evidencias-coleta.sql`](../supabase/migracoe
 
 O app de campo (`campo.html`) registra a coleta no celular, com a sugestão da IA, o peso da balança e os alertas antifraude, tudo assinado pela chave do aparelho. Com esta migração, esses registros sobem para a tabela `evidencias_coleta`, e a aba **Conferência** do painel passa a ver o que chegou de todos os celulares.
 
-**A foto não sobe.** Ela é o dado pessoal de verdade (pode mostrar pessoa, casa, placa) e fica no aparelho, com prazo de 30 dias. O que sobe é o registro de evidência: material, confiança da IA, peso, pHash da foto, geohash de 150 m, pseudônimo do coletor, assinatura e alertas. As fotos para treinar a IA saem pela exportação do app (ver VALIDACAO.md).
+**A foto não sobe com o registro.** Ela é o dado pessoal de verdade (pode mostrar pessoa, casa, placa) e fica no aparelho, com prazo de 30 dias. O que sobe é o registro de evidência: material, confiança da IA, peso, pHash da foto, geohash de 150 m, pseudônimo do coletor, assinatura e alertas. As fotos para treinar a IA saem pela exportação do app (ver VALIDACAO.md) ou, com o envio de fotos ligado, pelo armazenamento privado da seção seguinte.
 
 ### Quem pode o quê
 
@@ -164,3 +164,49 @@ Para conferir: `npm test -- migracoes` lista a 07 como aplicada.
 Antes desta ligação, o app de campo tinha um transporte de teste que respondia "recebido" para tudo, então o celular mostrava coletas "enviadas" que nunca saíram dele. Na primeira sincronização de verdade, essas coletas voltam para a fila e sobem. Reenviar é seguro: a base ignora o id que já tem.
 
 E com o `supabase.json` publicado, o painel da operação também passa a convidar para o login e a sincronizar as outras tabelas (famílias, coletas, cofre), como descrito acima. É o mesmo projeto Supabase para tudo.
+
+## Fotos das coletas na nuvem (desligado por padrão) 🔒
+
+Migração: [`supabase/migracoes/08-fotos-coleta.sql`](../supabase/migracoes/08-fotos-coleta.sql).
+
+Serve para duas coisas: a coordenação ver a foto de cada coleta na Conferência, e as fotos chegarem para o retreino da IA sem ninguém exportar do celular.
+
+**Antes de ligar: o termo.** A foto pode mostrar pessoa, casa, o rosto de quem passava. O termo de consentimento precisa dizer, em palavras simples, que a foto da coleta vai para um armazenamento da coordenação, serve para conferir a coleta e treinar a IA, e é apagada depois do prazo. A migração pode ser aplicada antes (ela só cria o lugar e as regras); o envio só liga com a variável abaixo.
+
+### O que sobe, e quem vê
+
+- Sobe uma **cópia regravada** no celular: 1024 px no lado maior, JPEG novo, **sem EXIF** (a câmera pode gravar a coordenada exata dentro do arquivo). O original nunca sai do aparelho.
+- O nome do arquivo é o id da coleta (`<uuid>.jpg`). Nada de nome de pessoa.
+- O bucket `fotos-coleta` é **privado**: sem link público. Até 2 MB por foto, só JPEG.
+
+| papel | envia foto | vê foto |
+| --- | --- | --- |
+| `coletor` | só de coleta que **ele** já registrou na base | nenhuma, nem a dele |
+| `validador`, `gestor` | idem | todas |
+| sem sessão | não | não |
+
+Ninguém substitui nem apaga pela aplicação: trocar a foto depois de coletada é a fraude que o pHash do registro existe para pegar. No painel, a foto é baixada só quando alguém toca em **ver foto**, fica na memória daquela aba e não vira link para repassar.
+
+As 17 regras foram conferidas num Postgres com o esquema `storage` simulado: coletor envia a da própria coleta e não a de outro, não envia foto de coleta que não está na base, nome fora do padrão é recusado, não escreve fora do bucket, ninguém substitui, coletor e anônimo não leem, validador lê, e a lista de vencidas segura a foto de coleta sinalizada sem decisão.
+
+### Como ligar
+
+1. **Termo de consentimento** cobrindo a foto (acima). Sem isso, pare aqui.
+2. **Aplique a `08`** no SQL Editor, depois da `07`.
+3. **Na Vercel**, crie `VITE_ENVIAR_FOTOS` com o valor `sim` e publique de novo. O build escreve `"enviarFotos": true` no `supabase.json`. Qualquer outro valor, ou a variável ausente, deixa desligado.
+4. No celular, nada muda para o catador: depois de subir os registros, o app sobe as fotos deles, 20 por vez. A tela inicial mostra quantas faltam.
+
+Para conferir: `npm test -- migracoes` lista a 08 como aplicada.
+
+### Prazo e expurgo
+
+A foto na nuvem tem prazo; o registro da coleta, não. O padrão é **90 dias contados da coleta** (o prazo é decisão da política de privacidade; mude com `--dias`). A foto de coleta sinalizada que ainda espera decisão fica até alguém decidir.
+
+Quem apaga é [`scripts/expurgar-fotos.mjs`](../scripts/expurgar-fotos.mjs), na rotina mensal (IMPLANTACAO.md). Ele usa a **chave de serviço**, que passa por cima de todas as regras do banco: ela fica só no terminal de quem roda, nunca em arquivo do repositório nem em variável `VITE_` (que iria para o site).
+
+```bash
+SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs           # só lista
+SUPABASE_URL=https://xxxx.supabase.co SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs --apagar  # apaga
+```
+
+Pedido de exclusão de uma família antes do prazo: apague as fotos dela em *Storage → fotos-coleta* pelo painel do Supabase (o nome do arquivo é o id da coleta, que a Conferência mostra).

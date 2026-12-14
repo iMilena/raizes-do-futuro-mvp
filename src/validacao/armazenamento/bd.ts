@@ -55,7 +55,10 @@ export interface RegistroGuardado {
 
 export interface FotoGuardada {
   id: string;
-  /** A foto nunca sai daqui. O que viaja é o pHash dela. */
+  /**
+   * O arquivo como a câmera entregou. Ele mesmo nunca sai daqui: o que viaja é
+   * o pHash e, só com o envio de fotos ligado, uma cópia regravada sem EXIF.
+   */
   arquivo: Blob;
   /**
    * Instante da COLETA, não da gravação.
@@ -66,6 +69,12 @@ export interface FotoGuardada {
    * não é prazo.
    */
   criadoEm: string;
+  /**
+   * Quando a cópia da foto chegou ao armazenamento da base, se chegou. Só
+   * existe com o envio de fotos ligado. A cópia do aparelho segue o prazo
+   * dela, enviada ou não.
+   */
+  enviadaEm?: string;
 }
 
 function promessa<T>(pedido: IDBRequest<T>): Promise<T> {
@@ -273,6 +282,34 @@ export class BancoLocal {
     });
 
     return { quantidade, maisAntiga };
+  }
+
+  /** Ids das fotos que ainda não subiram para a base. Não lê os arquivos. */
+  async fotosNaoEnviadas(): Promise<string[]> {
+    const transacao = this.banco.transaction([DEPOSITOS.fotos], 'readonly');
+    const deposito = transacao.objectStore(DEPOSITOS.fotos);
+    const ids: string[] = [];
+    await new Promise<void>((resolver, rejeitar) => {
+      const cursor = deposito.openCursor();
+      cursor.onsuccess = () => {
+        const atual = cursor.result;
+        if (!atual) return resolver();
+        const foto = atual.value as FotoGuardada;
+        if (!foto.enviadaEm) ids.push(foto.id);
+        atual.continue();
+      };
+      cursor.onerror = () => rejeitar(cursor.error);
+    });
+    return ids;
+  }
+
+  /** Marca a foto como enviada. Não mexe no arquivo nem no prazo. */
+  async marcarFotoEnviada(id: string, quando: string): Promise<void> {
+    const transacao = this.banco.transaction([DEPOSITOS.fotos], 'readwrite');
+    const deposito = transacao.objectStore(DEPOSITOS.fotos);
+    const foto = await promessa<FotoGuardada | undefined>(deposito.get(id));
+    if (foto && !foto.enviadaEm) deposito.put({ ...foto, enviadaEm: quando } satisfies FotoGuardada);
+    await aoFim(transacao);
   }
 
   /** Apaga fotos mais velhas que o prazo de retenção. */

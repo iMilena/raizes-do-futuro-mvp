@@ -6,11 +6,12 @@
    dos detalhes que sustentaram a sinalização, e vai copiar esses detalhes para
    uma conversa com a coletora.
 
-   O que esta tela deliberadamente NÃO mostra: a foto. A foto fica no aparelho de
-   quem coletou, e essa decisão é do módulo inteiro, não desta tela. O que a
-   coordenação recebe é a evidência (a distância entre as fotos, os minutos, os
-   metros, os quilos) e o nome do que o sistema viu. Quando isso não bastar, o
-   caminho é falar com a pessoa, que é o que a coordenação já faz hoje.
+   A foto: por padrão ela fica no aparelho de quem coletou, e a coordenação
+   recebe a evidência (a distância entre as fotos, os minutos, os metros, os
+   quilos) e o nome do que o sistema viu. Com o envio de fotos ligado
+   (VITE_ENVIAR_FOTOS=sim, só depois que o termo de consentimento cobrir isso),
+   cada cartão ganha "ver foto": a foto é baixada só quando alguém pede, fica
+   só na memória desta aba e não vira link que dê para repassar.
 --------------------------------------------------------------------------- */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 /* O componente carrega o próprio estilo: ele é montado em dois lugares (a página
@@ -31,8 +32,10 @@ import type { FiltroRevisao, ItemRevisao } from './decisoes.js';
 import { ROTULOS_MATERIAL } from '../campo/material.js';
 import { TelaCabecalho } from '../../painel/ui/TelaCabecalho.jsx';
 import type { RegistroEvidencia } from '../dominio/tipos.js';
-import { baixarEvidencias, enviarRevisao, lerConfigNuvem } from '../nuvem/supabase.js';
-import type { ConfigSupabase } from '../nuvem/supabase.js';
+import { baixarEvidencias, baixarFoto, enviarRevisao, lerConfigNuvem } from '../nuvem/supabase.js';
+import type { ConfigNuvem } from '../nuvem/supabase.js';
+import { exportarColetas } from '../exportacao/exportar-coletas.js';
+import { salvarArquivo } from '../exportacao/foto-para-treino.js';
 import { juntarEvidenciasDaBase } from '../nuvem/conferencia.js';
 import * as auth from '../../lib/auth.js';
 import type { Sessao } from '../../lib/auth.js';
@@ -110,7 +113,8 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
   const [assinaturas, setAssinaturas] = useState<Map<string, boolean>>(new Map());
   const [erro, setErro] = useState<string | null>(null);
   const [mexendoNoExemplo, setMexendoNoExemplo] = useState(false);
-  const [nuvem, setNuvem] = useState<ConfigSupabase | null>(null);
+  const [nuvem, setNuvem] = useState<ConfigNuvem | null>(null);
+  const [baixandoFotos, setBaixandoFotos] = useState<string | null>(null);
   const [sessao, setSessao] = useState<Sessao | null>(() => auth.atual());
   const [estadoBase, setEstadoBase] = useState<EstadoBase>({ tipo: 'carregando' });
   useEffect(() => auth.aoMudar(setSessao), []);
@@ -235,6 +239,31 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
     }
   }, [banco, recarregar]);
 
+  /* ------------------------------------------------------- fotos --------- */
+
+  const verFotos = Boolean(revisaNaBase && nuvem?.enviarFotos);
+
+  /** O mesmo ZIP do celular, montado com as fotos que chegaram à base. */
+  const baixarFotosParaTreino = useCallback(async () => {
+    if (!banco || !nuvem) return;
+    setErro(null);
+    setBaixandoFotos('preparando…');
+    try {
+      const pronta = await exportarColetas(banco, {
+        // Já chegaram regravadas pelo celular (1024 px, sem EXIF).
+        prepararFoto: async foto => foto,
+        lerFoto: id => baixarFoto(nuvem, id),
+        semFoto: { planilha: 'não está na base', leiaMe: 'a foto não está na base' },
+        aoProgredir: (feitas, total) => setBaixandoFotos(`${feitas} de ${total}…`),
+      });
+      salvarArquivo(pronta.arquivo, pronta.nomeArquivo.replace(/^coletas-/, 'coletas-base-'));
+    } catch (e) {
+      setErro(`Não deu para montar o arquivo de fotos: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setBaixandoFotos(null);
+    }
+  }, [banco, nuvem]);
+
   const ancorar = useCallback(async (dataLote: string) => {
     const lote = lotes.find(l => l.dataLote === dataLote);
     if (!lote) return;
@@ -262,6 +291,19 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
       )}
 
       <LinhaBase estado={estadoBase} aoAtualizar={() => void atualizarDaBase()} />
+
+      {verFotos && (
+        <div className="revisao-base">
+          <span>
+            Fotos das coletas para o retreino da IA, separadas por material. Podem mostrar
+            pessoas e casas: guarde em pasta restrita e apague depois do treino.
+          </span>
+          <button className="botao-pequeno" disabled={baixandoFotos !== null}
+            onClick={() => void baixarFotosParaTreino()}>
+            {baixandoFotos ?? 'baixar fotos para treinar a IA'}
+          </button>
+        </div>
+      )}
 
       {!salConfigurado() && (
         <div className="revisao-alerta">
@@ -360,6 +402,9 @@ export default function PainelRevisao({ embutido = false }: PropsPainelRevisao) 
             item={item}
             assinaturaConfere={assinaturas.get(item.registro.conteudo.id) ?? null}
             aoDecidir={aplicarDecisao}
+            verFoto={verFotos && nuvem && !guardados.find(g => g.id === item.registro.conteudo.id)?.demonstracao
+              ? () => baixarFoto(nuvem, item.registro.conteudo.id)
+              : undefined}
           />
         ))}
       </main>
@@ -407,9 +452,11 @@ interface PropsCartao {
   item: ItemRevisao;
   assinaturaConfere: boolean | null;
   aoDecidir: (r: RegistroEvidencia, d: 'aprovado' | 'rejeitado', j: string) => void | Promise<void>;
+  /** Presente só com o envio de fotos ligado e papel de quem confere. */
+  verFoto?: () => Promise<Blob | null>;
 }
 
-function CartaoRevisao({ item, assinaturaConfere, aoDecidir }: PropsCartao) {
+function CartaoRevisao({ item, assinaturaConfere, aoDecidir, verFoto }: PropsCartao) {
   const [justificativa, setJustificativa] = useState('');
   const { conteudo, sinalizacoes, revisao } = item.registro;
   const grave = sinalizacoes.some(s => s.gravidade === 'alta');
@@ -449,6 +496,8 @@ function CartaoRevisao({ item, assinaturaConfere, aoDecidir }: PropsCartao) {
           </dd>
         </div>
       </dl>
+
+      {verFoto && <FotoDaColeta baixar={verFoto} />}
 
       <section className="sinais">
         {sinalizacoes.map(sinal => (
@@ -508,6 +557,57 @@ function CartaoRevisao({ item, assinaturaConfere, aoDecidir }: PropsCartao) {
         </div>
       </footer>
     </article>
+  );
+}
+
+/* ---------------------------------------------------------------- foto --- */
+
+type EstadoFoto =
+  | { tipo: 'fechada' }
+  | { tipo: 'baixando' }
+  | { tipo: 'aberta'; url: string }
+  | { tipo: 'ausente' }
+  | { tipo: 'erro'; mensagem: string };
+
+/** Baixa só quando pedem: a lista pode ter centenas de cartões. */
+function FotoDaColeta({ baixar }: { baixar: () => Promise<Blob | null> }) {
+  const [estado, setEstado] = useState<EstadoFoto>({ tipo: 'fechada' });
+
+  // A foto mora num endereço de memória desta aba, e ele é liberado ao sair.
+  useEffect(() => () => {
+    if (estado.tipo === 'aberta') URL.revokeObjectURL(estado.url);
+  }, [estado]);
+
+  const abrir = async () => {
+    setEstado({ tipo: 'baixando' });
+    try {
+      const foto = await baixar();
+      setEstado(foto ? { tipo: 'aberta', url: URL.createObjectURL(foto) } : { tipo: 'ausente' });
+    } catch (e) {
+      setEstado({ tipo: 'erro', mensagem: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  if (estado.tipo === 'aberta') {
+    return (
+      <figure className="foto-coleta">
+        <img src={estado.url} alt="Foto da coleta" />
+        <button className="botao-pequeno" onClick={() => setEstado({ tipo: 'fechada' })}>fechar foto</button>
+      </figure>
+    );
+  }
+  return (
+    <div className="foto-coleta">
+      <button className="botao-pequeno" disabled={estado.tipo === 'baixando'} onClick={() => void abrir()}>
+        {estado.tipo === 'baixando' ? 'baixando a foto…' : 'ver foto'}
+      </button>
+      {estado.tipo === 'ausente' && (
+        <span className="campo-dica">
+          A foto desta coleta não está na base: o celular ainda não mandou, ou o prazo de guarda passou.
+        </span>
+      )}
+      {estado.tipo === 'erro' && <span className="campo-dica">{estado.mensagem}</span>}
+    </div>
   );
 }
 

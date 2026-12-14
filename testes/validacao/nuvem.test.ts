@@ -267,7 +267,14 @@ describe('configuração e reenvio', () => {
   it('lê supabase.json, e sem ele não há nuvem', async () => {
     _esquecerConfig();
     const comArquivo = (async () => new Response(JSON.stringify({ url: 'https://x.supabase.co/', anonKey: 'k' }))) as typeof fetch;
-    expect(await lerConfigNuvem(comArquivo)).toEqual({ url: 'https://x.supabase.co', anonKey: 'k' });
+    // sem a chave, o envio de fotos fica desligado
+    expect(await lerConfigNuvem(comArquivo)).toEqual({ url: 'https://x.supabase.co', anonKey: 'k', enviarFotos: false });
+    _esquecerConfig();
+    const fotosComTexto = (async () => new Response(JSON.stringify({ url: 'https://x', anonKey: 'k', enviarFotos: 'sim' }))) as typeof fetch;
+    expect((await lerConfigNuvem(fotosComTexto))!.enviarFotos).toBe(false);
+    _esquecerConfig();
+    const fotosLigadas = (async () => new Response(JSON.stringify({ url: 'https://x', anonKey: 'k', enviarFotos: true }))) as typeof fetch;
+    expect((await lerConfigNuvem(fotosLigadas))!.enviarFotos).toBe(true);
     _esquecerConfig();
     const semArquivo = (async () => new Response('<!doctype html>', { status: 404 })) as typeof fetch;
     expect(await lerConfigNuvem(semArquivo)).toBeNull();

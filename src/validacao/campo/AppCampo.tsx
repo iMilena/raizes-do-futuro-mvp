@@ -21,7 +21,8 @@ import { calcularPHash, reduzirParaCinza } from '../antifraude/phash.js';
 import { estimarOcupacaoDaImagem } from '../antifraude/ocupacao.js';
 import { Sincronizador } from '../sincronizacao/sincronizador.js';
 import { lerConfigNuvem, TransporteSupabase } from '../nuvem/supabase.js';
-import type { ConfigSupabase } from '../nuvem/supabase.js';
+import type { ConfigNuvem } from '../nuvem/supabase.js';
+import { enviarFotosPendentes } from '../sincronizacao/fotos.js';
 import * as auth from '../../lib/auth.js';
 import type { Sessao } from '../../lib/auth.js';
 import { devolverAFilaOQueNuncaSubiu } from '../sincronizacao/reenvio.js';
@@ -104,7 +105,8 @@ export default function AppCampo() {
   const exportacao = useRef<Exportacao | null>(null);
   const podeCompartilhar = useMemo(() => podeCompartilharArquivo(), []);
 
-  const [nuvem, setNuvem] = useState<ConfigSupabase | null>(null);
+  const [nuvem, setNuvem] = useState<ConfigNuvem | null>(null);
+  const [fotosAEnviar, setFotosAEnviar] = useState(0);
   const [sessao, setSessao] = useState<Sessao | null>(() => auth.atual());
   const [entrando, setEntrando] = useState(false);
   const [erroEntrar, setErroEntrar] = useState<string | null>(null);
@@ -157,6 +159,7 @@ export default function AppCampo() {
     const itens = await bancoAtual.itensDaFila();
     setSituacoes(new Map(itens.map(i => [i.id, i.situacao])));
     setFotosGuardadas(await bancoAtual.resumoFotos());
+    setFotosAEnviar((await bancoAtual.fotosNaoEnviadas()).length);
   }, []);
 
   useEffect(() => {
@@ -182,11 +185,17 @@ export default function AppCampo() {
       }
       const resultado = await sincronizador.current.sincronizar();
       if (resultado.erro) console.warn('[sincronização]', resultado.erro);
+      /* Fotos depois dos registros: a base só aceita a foto de coleta que já
+         está lá em nome de quem envia. E só com o envio de fotos ligado. */
+      if (nuvem?.enviarFotos) {
+        const fotos = await enviarFotosPendentes(banco, nuvem, { preparar: prepararFotoParaTreino });
+        if (fotos.erro) console.warn('[fotos]', fotos.erro);
+      }
       await atualizarResumo(banco);
     } finally {
       setSincronizando(false);
     }
-  }, [banco, sincronizando, podeEnviar, atualizarResumo]);
+  }, [banco, nuvem, sincronizando, podeEnviar, atualizarResumo]);
 
   // Ao abrir, e logo depois de entrar: se tem rede, já sobe o que estava esperando.
   useEffect(() => {
@@ -457,6 +466,7 @@ export default function AppCampo() {
             conta={{
               nuvemConfigurada: nuvem !== null,
               nome: podeEnviar ? (sessao?.papel?.nome ?? sessao?.usuario.email ?? null) : null,
+              fotosAEnviar: nuvem?.enviarFotos ? fotosAEnviar : null,
             }}
             aoEntrar={() => { setErroEntrar(null); setPasso('entrar'); }}
             aoSair={() => { void sair(); }}

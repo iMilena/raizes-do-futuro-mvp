@@ -303,3 +303,12 @@
   padding: 10px 16px; margin-bottom: 16px; border-radius: 12px;
   background: var(--branco); border: 2px solid var(--borda); font-size: 0.95rem;
 }
+
+/* Foto da coleta, só com o envio de fotos ligado. Baixada quando pedem. */
+.revisao .foto-coleta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px;
+}
+.revisao .foto-coleta img {
+  display: block; width: 100%; max-width: 480px; max-height: 360px; object-fit: contain;
+  border-radius: 10px; border: 2px solid var(--borda); background: var(--branco);
+}
