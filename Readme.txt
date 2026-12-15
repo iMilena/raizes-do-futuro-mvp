@@ -81,10 +81,9 @@ O que deve aparecer (resultado conferido num Edge em 29/09/2026):
                                   certo: ninguém junta, pesa e anota outra pilha
                                   em um minuto.
 
-O sexto detector, FORA DO TERRITÓRIO, depende do GPS. Se o navegador pedir a
-localização e você permitir, a coleta vai cair fora da área de Boipeba e será
-sinalizada. Se você recusar, o app usa a posição padrão da ilha e o detector
-não dispara.
+O sexto detector, FORA DO TERRITÓRIO, está desligado: a coleta vale em
+qualquer área, com ou sem GPS. Para religar, troque `prefixosTerritorio: null`
+por `PREFIXOS_TERRITORIO` em src/validacao/antifraude/deteccoes.ts.
 
 Para repetir o teste do zero, use uma janela anônima ou apague os dados do site
 localhost:5173 no navegador.

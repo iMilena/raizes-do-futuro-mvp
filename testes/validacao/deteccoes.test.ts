@@ -280,6 +280,20 @@ describe('confiança do modelo e território', () => {
     expect(detectarForaDoTerritorio(conteudo({ geohash: geohashCodificar(-12.9777, -38.5016) })))
       .not.toBeNull();
   });
+
+  it('sem área definida, aceita coleta em qualquer lugar', () => {
+    const salvador = conteudo({ geohash: geohashCodificar(-12.9777, -38.5016) });
+    expect(detectarForaDoTerritorio(salvador, null)).toBeNull();
+    expect(detectarForaDoTerritorio(salvador, [])).toBeNull();
+  });
+
+  it('a configuração padrão não restringe a área; com prefixos, volta a sinalizar', () => {
+    const salvador = conteudo({ geohash: geohashCodificar(-12.9777, -38.5016) });
+    expect(CONFIG_PADRAO.prefixosTerritorio).toBeNull();
+    expect(analisar(salvador, []).map(s => s.codigo)).not.toContain('fora_do_territorio');
+    expect(analisar(salvador, [], { ...CONFIG_PADRAO, prefixosTerritorio: ['7js6'] }).map(s => s.codigo))
+      .toContain('fora_do_territorio');
+  });
 });
 
 describe('geohash', () => {

@@ -140,7 +140,11 @@ tocar no que veio de campo.
 5. **Peso.** Digitado a partir da balança, em teclado próprio de teclas grandes.
    A balança é a fonte do peso, sempre.
 6. **Detecções.** Foto reaproveitada, pilha recontada, sequência improvável,
-   coerência entre foto e balança, território, confiança baixa.
+   coerência entre foto e balança, território, confiança baixa. A checagem de
+   território está desligada (`prefixosTerritorio: null` em
+   [deteccoes.ts](../src/validacao/antifraude/deteccoes.ts)): por decisão de
+   operação, a coleta vale em qualquer área. Para voltar a sinalizar coleta fora
+   de Boipeba, use `PREFIXOS_TERRITORIO`.
 7. **Assinatura e gravação.** O conteúdo vira JSON canônico, keccak256, e é
    assinado pela chave do aparelho (ECDSA P-256, privada não exportável).
    Registro, foto e item de fila entram numa transação só.
