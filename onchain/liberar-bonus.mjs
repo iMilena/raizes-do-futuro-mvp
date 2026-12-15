@@ -24,7 +24,7 @@
      # (a saída é um blob base64 — mande para a outra organização)
 
      # 2) segunda organização confere, assina e envia
-     node liberar-bonus.mjs assinar --org detrash --tx <base64>
+     node liberar-bonus.mjs assinar --org verificacao --tx <base64>
 
      # conferir saldos a qualquer momento
      node liberar-bonus.mjs saldo
@@ -45,14 +45,22 @@ const ENDERECOS = path.join(AQUI, 'dados', 'enderecos.json');
 const REGISTRO = path.join(AQUI, 'dados', 'liberacoes.json');
 
 const ORGS = {
-  territorio: { arquivo: 'signatario-viva.json', nome: 'Equipe de território', chave: 'equipeTerritorio' },
-  detrash: { arquivo: 'signatario-detrash.json', nome: 'Verificação ambiental', chave: 'verificacaoAmbiental' },
+  territorio: { arquivo: 'signatario-territorio.json', nome: 'Equipe de território', chave: 'equipeTerritorio' },
+  verificacao: { arquivo: 'signatario-verificacao.json', nome: 'Verificação ambiental', chave: 'verificacaoAmbiental' },
   comunidade: { arquivo: 'signatario-comunidade.json', nome: 'Representante Comunitário', chave: 'representanteComunitario' },
 };
 
 /* ------------------------------------------------------------ utilidades --- */
-const carregarChave = arq => Keypair.fromSecretKey(
-  Uint8Array.from(JSON.parse(fs.readFileSync(path.join(AQUI, 'chaves', arq), 'utf8'))));
+function carregarChave(arq) {
+  const caminho = path.join(AQUI, 'chaves', arq);
+  if (!fs.existsSync(caminho)) {
+    console.error(`✗ chave não encontrada: chaves/${arq}. Se o cofre foi implantado antes de os
+  signatários ganharem os ids territorio/verificacao, renomeie o arquivo da chave
+  desse signatário para ${arq} (ver onchain/README.md).`);
+    process.exit(1);
+  }
+  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(caminho, 'utf8'))));
+}
 
 function argumentos() {
   const a = process.argv.slice(2);
@@ -89,18 +97,13 @@ async function saldo() {
 }
 
 /* --------------------------------------------------------------- preparar --- */
-/* Nome antigo da organização, aceito para comandos já anotados. */
-const APELIDOS = { viva: 'territorio' };
-const orgPor = (o) => APELIDOS[o] ?? o;
-
-async function preparar({ valor, org: orgPedida, proposta, destino }) {
-  const org = orgPor(orgPedida);
+async function preparar({ valor, org, proposta, destino }) {
   if (!valor || !org) {
     console.error('uso: preparar --valor 60 --org territorio [--proposta 42] [--destino <conta>]');
     process.exit(1);
   }
   const cfg = ORGS[org];
-  if (!cfg) { console.error(`org desconhecida: ${org} (use territorio, detrash ou comunidade)`); process.exit(1); }
+  if (!cfg) { console.error(`org desconhecida: ${org} (use territorio, verificacao ou comunidade)`); process.exit(1); }
 
   const e = endereços();
   const con = new Connection(RPC, 'confirmed');
@@ -162,10 +165,9 @@ async function preparar({ valor, org: orgPedida, proposta, destino }) {
 }
 
 /* ---------------------------------------------------------------- assinar --- */
-async function assinar({ org: orgPedida, tx: blob }) {
-  const org = orgPor(orgPedida);
+async function assinar({ org, tx: blob }) {
   if (!org || !blob || blob === true) {
-    console.error('uso: assinar --org detrash --tx <base64>');
+    console.error('uso: assinar --org verificacao --tx <base64>');
     process.exit(1);
   }
   const cfg = ORGS[org];
@@ -243,7 +245,7 @@ try {
 
   node liberar-bonus.mjs saldo
   node liberar-bonus.mjs preparar --valor 60 --org territorio --proposta 42
-  node liberar-bonus.mjs assinar --org detrash --tx <base64>`);
+  node liberar-bonus.mjs assinar --org verificacao --tx <base64>`);
   }
 } catch (e) {
   console.error('\n✗ ' + (e.message || e));

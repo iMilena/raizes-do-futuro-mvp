@@ -15,10 +15,10 @@
 
 with pessoas (email, papel, nome, organizacao, signatario) as (
   values
-    -- e-mail cadastrado no Auth        papel         nome de exibição      organização        assina como
-    ('troque-1@exemplo.org',           'gestor',     'Nome da pessoa 1',   'Instituto Vivá',  'viva'),
-    ('troque-2@exemplo.org',           'validador',  'Nome da pessoa 2',   'DeTrash',         'detrash'),
-    ('troque-3@exemplo.org',           'coletor',    'Nome da pessoa 3',   'Comunidade',      null)
+    -- e-mail cadastrado no Auth        papel         nome de exibição      organização              assina como
+    ('troque-1@exemplo.org',           'gestor',     'Nome da pessoa 1',   'Equipe de território',  'territorio'),
+    ('troque-2@exemplo.org',           'validador',  'Nome da pessoa 2',   'Verificação ambiental', 'verificacao'),
+    ('troque-3@exemplo.org',           'coletor',    'Nome da pessoa 3',   'Comunidade',            null)
 )
 insert into papeis (user_id, papel, nome, organizacao, signatario)
 select u.id, p.papel, p.nome, p.organizacao, p.signatario

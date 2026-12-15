@@ -78,7 +78,7 @@ const TELAS = [
   { id: 'trilha', icone: 'trilha', rotulo: 'Trilha de prova', grupo: 'Visão geral' },
   { id: 'coleta', icone: 'bag', rotulo: 'Coleta', grupo: 'Operação' },
   { id: 'conferencia', icone: 'ia', rotulo: 'Conferência da IA', grupo: 'Operação' },
-  { id: 'validacao', icone: 'viva', rotulo: 'Validação', grupo: 'Operação' },
+  { id: 'validacao', icone: 'pessoas', rotulo: 'Validação', grupo: 'Operação' },
   { id: 'mercado', icone: 'mercado', rotulo: 'Mercado', grupo: 'Operação' },
   { id: 'fundo', icone: 'cofre', rotulo: 'Cofre 2-de-3', grupo: 'Governança' },
   { id: 'familias', icone: 'casa', rotulo: 'Famílias e carteiras', grupo: 'Famílias' },

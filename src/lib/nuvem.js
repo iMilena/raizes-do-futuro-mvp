@@ -10,6 +10,7 @@
 --------------------------------------------------------------------------- */
 
 import * as auth from './auth.js';
+import { normalizarSignatario } from './signatarios.js';
 
 let cfg = null;
 
@@ -328,8 +329,10 @@ export const registrarProposta = p => gravar('propostas', {
 export const atualizarProposta = (id, campos) => atualizar('propostas', `id=eq.${id}`, campos);
 
 /** Append-only: a PK (proposta, signatário) faz a idempotência no banco. */
+/* Uma assinatura que ficou na fila de um aparelho antes da migração 09 ainda
+   carrega o id antigo, que a base agora recusaria. */
 export const registrarAssinatura = (propostaId, signatario) =>
-  inserir('assinaturas', { proposta_id: propostaId, signatario }, 'proposta_id,signatario');
+  inserir('assinaturas', { proposta_id: propostaId, signatario: normalizarSignatario(signatario) }, 'proposta_id,signatario');
 
 /**
  * Registro de consentimento do responsável. Vai ANTES da família — a policy

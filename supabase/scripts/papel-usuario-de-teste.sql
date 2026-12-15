@@ -9,14 +9,14 @@
 -- Cole isto inteiro no SQL Editor e execute.
 --
 -- Por que `signatario = null`: este usuário serve para a suíte abrir sessão, não
--- para assinar no cofre. Dar a ele 'viva' criaria DUAS linhas com o mesmo
+-- para assinar no cofre. Dar a ele 'territorio' criaria DUAS linhas com o mesmo
 -- signatário, e aí o 2-de-3 voltaria a poder ser cumprido por uma organização só
 -- — exatamente a falha que a consulta de conferência do docs/IMPLANTACAO.md procura.
 -- Com null ele lê e valida, e continua sem poder assinar.
 -- ===========================================================================
 
 insert into papeis (user_id, papel, nome, organizacao, signatario)
-select id, 'gestor', 'Suite de testes', 'Instituto Vivá', null
+select id, 'gestor', 'Suite de testes', 'Equipe de território', null
   from auth.users
  where email = 'raizes.testes@gmail.com'
 on conflict (user_id) do update

@@ -108,6 +108,13 @@ const MIGRACOES = [
     semEla: 'com VITE_ENVIAR_FOTOS=sim as fotos ficam no celular "a enviar" (o app tolera e diz qual migração falta); desligado, nada muda',
     mente: false,
   },
+  {
+    n: '09', arquivo: 'migracoes/09-signatarios-neutros.sql',
+    sonda: null, // é troca de CHECK: verificada por comportamento em autorizacao.mjs (seção 6)
+    cria: 'ids de função para os signatários do cofre (territorio, verificacao, comunidade)',
+    semEla: 'a base recusa as assinaturas do cofre, que aparecem como recusadas no painel',
+    mente: false,
+  },
 ];
 
 const existe = async sonda => {

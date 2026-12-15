@@ -204,8 +204,8 @@ create policy consent_ler on consentimentos for select to authenticated
 --   select familia_id, expurgado_em from retencao_status where expurgado_em is not null;
 --
 -- ── O QUE ESTA MIGRAÇÃO NÃO RESOLVE ─────────────────────────────────────
--- O expurgo não roda sozinho. Agendar (pg_cron, ou uma rotina do Instituto
--- Vivá) é decisão de operação, e preferi não instalar agendador escondido num
+-- O expurgo não roda sozinho. Agendar (pg_cron, ou uma rotina da equipe de
+-- território) é decisão de operação, e preferi não instalar agendador escondido num
 -- projeto que ainda não tem quem o monitore: expurgo automático que ninguém
 -- acompanha apaga dado em silêncio. A consulta acima, numa rotina mensal, é o
 -- suficiente para o piloto — e está no runbook de implantação.

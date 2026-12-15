@@ -83,7 +83,7 @@ const PASSOS = [
     tab: 'fundo', foco: 'propostas', dur: 3600,
     acao: ({ dispatch, state, toast }) => {
       const p = state.propostas.find(p => p.status === 'aguardando' && p.familiaId === FAMILIA_DEMO && p.condicaoId === CONDICAO_DEMO);
-      if (p) { dispatch({ type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'viva' }); toast('Equipe de território assinou (1/2)', 'info'); }
+      if (p) { dispatch({ type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'territorio' }); toast('Equipe de território assinou (1/2)', 'info'); }
     },
   },
   {
@@ -93,7 +93,7 @@ const PASSOS = [
     acao: ({ dispatch, state, toast }) => {
       const p = state.propostas.find(p => p.status === 'aguardando' && p.familiaId === FAMILIA_DEMO && p.condicaoId === CONDICAO_DEMO);
       if (p) {
-        dispatch({ type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'detrash' });
+        dispatch({ type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'verificacao' });
         toast(`Bônus de ${fmt(p.valor)} liberado`);
       }
     },

@@ -31,7 +31,7 @@ function registro(opcoes: {
 
 const PEDIDO_BOM = {
   decisao: 'aprovado' as const,
-  autor: 'coordenacao-viva',
+  autor: 'coordenacao-territorio',
   justificativa: 'Conferi com a coletora: são duas entregas do mesmo ponto, no mesmo dia.',
   agora: () => new Date('2026-09-14T18:00:00.000Z'),
 };
@@ -40,7 +40,7 @@ describe('decisão humana', () => {
   it('registra decisão, autor, justificativa e horário', () => {
     const decidido = decidir(registro(), PEDIDO_BOM);
     expect(decidido.revisao).toMatchObject({
-      decisao: 'aprovado', autor: 'coordenacao-viva', timestamp: '2026-09-14T18:00:00.000Z',
+      decisao: 'aprovado', autor: 'coordenacao-territorio', timestamp: '2026-09-14T18:00:00.000Z',
     });
   });
 
@@ -85,7 +85,7 @@ describe('decisão humana', () => {
 
     expect(trocado.revisao?.decisao).toBe('rejeitado');
     expect(trocado.revisao?.justificativa).toContain('substitui decisão anterior: aprovado');
-    expect(trocado.revisao?.justificativa).toContain('coordenacao-viva');
+    expect(trocado.revisao?.justificativa).toContain('coordenacao-territorio');
   });
 });
 

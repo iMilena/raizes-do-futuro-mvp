@@ -3,7 +3,7 @@
 
    PRAIAS E COMUNIDADES: coordenadas aproximadas dos lugares reais de Boipeba.
 
-   ATENÇÃO, POSIÇÕES ILUSTRATIVAS: `pesagem` (ponto de coleta), `viva`
+   ATENÇÃO, POSIÇÕES ILUSTRATIVAS: `pesagem` (ponto de coleta), `territorio`
    (roda da comunidade), `feira` e `escola` NÃO são os endereços reais. Foram
    postas perto da vila e de Moreré só para a animação do ciclo fazer sentido
    no mapa. Troque pelas coordenadas verdadeiras assim que a equipe confirmar
@@ -22,7 +22,7 @@ export const L0 = {
   saoseb: [-13.6636, -38.9468],
   /* ilustrativas (ver o aviso acima) */
   pesagem: [-13.5822, -38.9276],
-  viva: [-13.5846, -38.9306],
+  territorio: [-13.5846, -38.9306],
   feira: [-13.6094, -38.9082],
   escola: [-13.663, -38.946],
   /* simbólica: o contrato no mar */
@@ -58,7 +58,7 @@ export const POIS = [
     extra: 'detectores',
   },
   {
-    id: 'viva', g: ['ciclo', 'comunidade'], n: '03', ll: L0.viva, zoom: 17, left: true,
+    id: 'territorio', g: ['ciclo', 'comunidade'], n: '03', ll: L0.territorio, zoom: 17, left: true,
     et: '03 · Território', title: 'Equipe de território', local: 'Na vila',
     text: 'A equipe do Raízes no território. Vai mobilizar famílias e recicladores e validar presencialmente as comprovações de saúde e educação das crianças. Vai ser a primeira das três assinaturas do cofre.',
     num: ['30+', 'famílias: meta da primeira fase'], tags: ['Assinatura 1', 'Mobilização'],

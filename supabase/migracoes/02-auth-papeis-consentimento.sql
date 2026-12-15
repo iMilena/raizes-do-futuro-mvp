@@ -35,9 +35,9 @@ create table if not exists papeis (
   user_id    uuid primary key references auth.users(id) on delete cascade,
   papel      text not null check (papel in ('coletor','validador','gestor')),
   nome       text not null,                  -- nome de exibição da PESSOA da operação
-  organizacao text,                          -- 'Instituto Vivá', 'DeTrash'…
+  organizacao text,                          -- 'Equipe de território', 'Comunidade'…
   -- amarra a pessoa a uma das três organizações do cofre. NULL = não assina.
-  signatario text check (signatario in ('viva','detrash','comunidade')),
+  signatario text check (signatario in ('territorio','verificacao','comunidade')),
   criado_em  timestamptz not null default now()
 );
 
@@ -291,9 +291,9 @@ alter view saldo_familia             set (security_invoker = on);
 -- 2) Dê papel a cada um. Pegue o UUID na mesma tela e rode:
 --
 --      insert into papeis (user_id, papel, nome, organizacao, signatario) values
---        ('<uuid-1>', 'gestor',    'Nome da pessoa', 'Instituto Vivá', 'viva'),
---        ('<uuid-2>', 'validador', 'Nome da pessoa', 'DeTrash',        'detrash'),
---        ('<uuid-3>', 'coletor',   'Nome da pessoa', 'Comunidade',      null);
+--        ('<uuid-1>', 'gestor',    'Nome da pessoa', 'Equipe de território',  'territorio'),
+--        ('<uuid-2>', 'validador', 'Nome da pessoa', 'Verificação ambiental', 'verificacao'),
+--        ('<uuid-3>', 'coletor',   'Nome da pessoa', 'Comunidade',            null);
 --
 --    Signatários diferentes de propósito: com o mesmo signatario em duas linhas,
 --    o 2-de-3 volta a poder ser cumprido por uma organização só.
