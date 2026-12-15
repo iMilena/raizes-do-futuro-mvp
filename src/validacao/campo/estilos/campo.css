@@ -14,22 +14,44 @@
    · POUCO TEXTO, E SEM JARGÃO. Nada de "hash", "sincronizar", "validar". O que
      aparece é "foto", "material", "peso", "guardado".
    · SEM MENU. O fluxo é uma linha reta: foto, material, peso, pronto.
+
+   IDENTIDADE (manual de marca, versão 1)
+   · Verde-mata lidera, o broto acompanha, os neutros dão espaço.
+   · A terracota é só da logo. Nunca em botão, texto, borda ou fundo: por isso o
+     aviso de conferência não é laranja. Ele se distingue pelo ícone, pelo
+     título e pela faixa verde, e o tom é o de "alguém vai olhar", não o de alarme.
+   · O broto nunca é texto sobre fundo claro (não tem contraste). Ele entra como
+     foco, estado ativo, e detalhe sobre o verde-mata.
+   · Geist em tudo; títulos com espaçamento apertado. Geist Mono só em rótulos
+     curtos e números técnicos.
 --------------------------------------------------------------------------- */
 
 :root {
-  --verde: #2e5a3e;
-  --verde-escuro: #1f3f2b;
-  --acento: #7fd99a;
-  --areia: #f7f4ec;
+  /* Paleta do manual de marca. */
+  --mata: #1f4d33;
+  --broto: #7fb069;
+  --broto-claro: #b9dba0;
+  --tinta: #14231a;
+  --nevoa: #f3f5f0;
+  --linho: #f7f3ea;
   --branco: #ffffff;
-  --tinta: #12211a;
-  --atencao: #b35309;
-  --atencao-fundo: #fff4e5;
-  --alerta: #a02020;
-  --borda: #c9d3cc;
+
+  /* Derivadas da paleta, para os estados que o manual não nomeia. */
+  --mata-pressionado: #163a26;   /* mata ao toque */
+  --broto-fundo: #e7f1df;        /* broto claro diluído: selecionado, toque */
+  --texto-suave: #45564b;        /* tinta suavizada, ainda legível no sol */
+  --linha: #d3dbcf;              /* borda de cartão */
+  --linha-forte: #9aa99d;        /* borda de controle, visível no sol */
+  --desabilitado-fundo: #e2e7de;
+  --desabilitado-texto: #56665b;
 
   /* Alvo de toque. Todo botão do app usa esta medida, não uma medida própria. */
   --alvo: 72px;
+  --raio: 16px;
+  --raio-pequeno: 12px;
+
+  /* Títulos com espaçamento apertado, como pede o manual (−4,5%). */
+  --apertado: -0.045em;
 }
 
 * { box-sizing: border-box; }
@@ -38,11 +60,12 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--areia);
+  background: var(--nevoa);
   color: var(--tinta);
   font-family: var(--rf-fonte);
   /* 18px de base: o padrão de 16 é pequeno demais para ler no sol. */
   font-size: 18px;
+  line-height: 1.45;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
 }
@@ -55,8 +78,10 @@ html, body {
   min-height: 100%;
   max-width: 560px;
   margin: 0 auto;
-  background: var(--areia);
+  background: var(--nevoa);
 }
+
+svg { flex-shrink: 0; }
 
 /* ------------------------------------------------------------- cabeçalho --- */
 
@@ -65,8 +90,8 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  background: var(--verde);
+  padding: 14px 18px;
+  background: var(--mata);
   color: var(--branco);
   /* Respeita o recorte da tela (notch) sem depender de biblioteca. */
   padding-top: calc(14px + env(safe-area-inset-top, 0px));
@@ -74,15 +99,18 @@ html, body {
 
 .campo-topo h1 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.02em;
 }
 
 .campo-passo {
-  font-size: 0.85rem;
-  font-weight: 600;
-  opacity: 0.9;
+  font-family: var(--rf-fonte-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--broto-claro);
 }
 
 /* Fila e rede, sempre visíveis: quem está em campo precisa saber se o que
@@ -91,18 +119,22 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .bolinha {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--acento);
+  background: var(--broto-claro);
 }
 
-.bolinha.offline { background: #f0c000; }
+/* Sem internet: a bolinha esvazia. Forma, e não só cor, porque cor some no sol. */
+.bolinha.offline {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--branco);
+}
 
 /* ---------------------------------------------------------------- corpo --- */
 
@@ -111,20 +143,22 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 20px 16px 0;
+  padding: 22px 18px 0;
 }
 
 .campo-pergunta {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--apertado);
+  color: var(--tinta);
 }
 
 .campo-dica {
   margin: 0;
   font-size: 0.95rem;
-  color: #3d5147;
+  color: var(--texto-suave);
 }
 
 /* Rodapé fixo: a ação principal fica sempre no alcance do polegar. */
@@ -134,9 +168,9 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: 16px 18px;
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to bottom, rgba(247, 244, 236, 0), var(--areia) 22%);
+  background: linear-gradient(to bottom, rgba(243, 245, 240, 0), var(--nevoa) 22%);
 }
 
 /* --------------------------------------------------------------- botões --- */
@@ -149,11 +183,12 @@ html, body {
   width: 100%;
   min-height: var(--alvo);
   padding: 16px 20px;
-  border: 3px solid transparent;
-  border-radius: 16px;
+  border: 2px solid transparent;
+  border-radius: var(--raio);
   font: inherit;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
   /* Sem realce azul do toque e sem seleção acidental de texto ao arrastar. */
   -webkit-tap-highlight-color: transparent;
@@ -161,47 +196,66 @@ html, body {
   touch-action: manipulation;
 }
 
+.botao:focus-visible,
+.material-item:focus-visible,
+.tecla:focus-visible,
+.botao-voltar:focus-visible {
+  outline: 3px solid var(--broto);
+  outline-offset: 2px;
+}
+
 .botao-principal {
-  background: var(--verde);
+  background: var(--mata);
   color: var(--branco);
 }
 
-.botao-principal:active { background: var(--verde-escuro); }
+.botao-principal svg { color: var(--broto-claro); }
+
+.botao-principal:active { background: var(--mata-pressionado); }
 
 .botao-secundario {
   background: var(--branco);
-  color: var(--verde-escuro);
-  border-color: var(--verde);
+  color: var(--mata);
+  border-color: var(--mata);
 }
 
-.botao-secundario:active { background: #e8f2ea; }
+.botao-secundario:active { background: var(--broto-fundo); }
 
 .botao:disabled {
   /* Desabilitado ainda precisa ser legível no sol: opacidade baixa some. */
-  background: #d6ded8;
-  color: #6a7a71;
+  background: var(--desabilitado-fundo);
+  color: var(--desabilitado-texto);
   border-color: transparent;
   cursor: default;
 }
 
+.botao:disabled svg { color: currentColor; }
+
 .botao-gigante {
-  min-height: 140px;
+  min-height: 148px;
   font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  border-radius: 20px;
 }
 
 .botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
   min-height: 56px;
   background: none;
   border: none;
-  color: var(--verde-escuro);
+  color: var(--mata);
   font: inherit;
   font-size: 1rem;
   font-weight: 600;
   text-align: left;
   padding: 0 4px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ----------------------------------------------------------------- foto --- */
@@ -210,9 +264,9 @@ html, body {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 18px;
-  border: 3px solid var(--verde);
-  background: #dfe6e0;
+  border-radius: 20px;
+  border: 2px solid var(--mata);
+  background: var(--linha);
 }
 
 .foto-vazia {
@@ -221,9 +275,10 @@ html, body {
   justify-content: center;
   width: 100%;
   aspect-ratio: 1;
-  border: 3px dashed var(--borda);
-  border-radius: 18px;
-  font-size: 4rem;
+  border: 2px dashed var(--linha-forte);
+  border-radius: 20px;
+  background: var(--branco);
+  color: var(--mata);
 }
 
 /* ------------------------------------------------------------- material --- */
@@ -239,50 +294,78 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 104px;
-  padding: 12px;
-  border: 3px solid var(--borda);
-  border-radius: 16px;
+  gap: 8px;
+  min-height: 112px;
+  padding: 14px 12px;
+  border: 2px solid var(--linha);
+  border-radius: var(--raio);
   background: var(--branco);
   font: inherit;
   font-size: 1.05rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--tinta);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.material-item .icone { font-size: 2rem; }
+.material-item .icone { color: var(--mata); }
+
+.material-item:active { background: var(--broto-fundo); }
 
 .material-item[aria-pressed='true'] {
-  border-color: var(--verde);
-  background: #e8f2ea;
+  border-color: var(--mata);
+  background: var(--broto-fundo);
   /* Marca também com traço, e não só com cor: a cor some no sol e há quem não
      distinga verde de cinza. */
-  box-shadow: inset 0 0 0 3px var(--acento);
+  box-shadow: inset 0 0 0 2px var(--mata);
 }
 
+/* Sugestão da IA. Com certeza: cartão cheio, em verde-mata. Sem certeza:
+   cartão vazado e tracejado. A diferença está na forma, além da cor. */
 .sugestao {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--branco);
-  border: 3px solid var(--verde);
+  border-radius: var(--raio);
+  background: var(--mata);
+  color: var(--branco);
+  border: 2px solid var(--mata);
 }
+
+.sugestao-icone {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--broto-claro);
+}
+
+.sugestao-texto { line-height: 1.3; }
 
 .sugestao .confianca {
   margin-left: auto;
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-family: var(--rf-fonte-mono);
+  font-weight: 500;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .sugestao.duvida {
-  border-color: var(--atencao);
-  background: var(--atencao-fundo);
+  background: var(--branco);
+  color: var(--tinta);
+  border: 2px dashed var(--mata);
+}
+
+.sugestao.duvida .sugestao-icone {
+  background: var(--broto-fundo);
+  color: var(--mata);
 }
 
 /* ----------------------------------------------------------------- peso --- */
@@ -293,18 +376,22 @@ html, body {
   justify-content: center;
   gap: 8px;
   padding: 18px;
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--branco);
-  border: 3px solid var(--verde);
-  font-size: 3.2rem;
-  font-weight: 600;
+  border: 2px solid var(--mata);
+  font-size: 3.4rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+  color: var(--tinta);
 }
 
 .peso-visor .unidade {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: #3d5147;
+  font-family: var(--rf-fonte-mono);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--texto-suave);
 }
 
 /* Teclado próprio, e não o do sistema: o teclado numérico do celular abre com
@@ -317,70 +404,113 @@ html, body {
 
 .tecla {
   min-height: var(--alvo);
-  border: 3px solid var(--borda);
-  border-radius: 14px;
+  border: 2px solid var(--linha);
+  border-radius: var(--raio-pequeno);
   background: var(--branco);
   font: inherit;
   font-size: 1.7rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--tinta);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.tecla:active { background: #e8f2ea; }
-.tecla.apagar { font-size: 1.3rem; }
+.tecla:active { background: var(--broto-fundo); border-color: var(--mata); }
+.tecla.apagar { font-size: 1.2rem; font-weight: 600; color: var(--mata); }
 
 /* ---------------------------------------------------------------- final --- */
 
 .resumo {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  padding: 4px 18px;
   background: var(--branco);
-  border-radius: 16px;
-  border: 3px solid var(--borda);
+  border-radius: var(--raio);
+  border: 2px solid var(--linha);
 }
 
 .resumo-linha {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  font-size: 1.1rem;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 14px 0;
+  font-size: 1.05rem;
 }
 
+.resumo-linha + .resumo-linha { border-top: 1px solid var(--linha); }
+
 .resumo-linha b { font-weight: 600; }
+
+.marca-conferir {
+  display: inline-flex;
+  vertical-align: -3px;
+  margin-left: 6px;
+  color: var(--mata);
+}
 
 .sucesso {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 28px 16px;
+  padding: 24px 8px 8px;
   text-align: center;
 }
 
 .sucesso .marca {
-  font-size: 4.5rem;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--mata);
+  color: var(--broto-claro);
 }
 
+/* Aviso: conferência, entrar, fotos perto do prazo. Fundo linho, faixa
+   verde-mata à esquerda (desenhada por dentro, para acompanhar o canto
+   arredondado) e ícone de atenção. Nada de laranja: a terracota é da
+   logo, e o tom aqui é de "alguém vai olhar", não de erro. */
 .aviso {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--atencao-fundo);
-  border: 3px solid var(--atencao);
+  padding: 16px 18px 16px 24px;
+  border-radius: var(--raio);
+  background: var(--linho);
+  border: 2px solid var(--linha);
+  box-shadow: inset 6px 0 0 var(--mata);
   font-size: 1rem;
-  line-height: 1.35;
+  line-height: 1.4;
+  color: var(--tinta);
 }
 
 .aviso b { font-weight: 600; }
+
+.aviso-titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.aviso-titulo svg { color: var(--mata); margin-top: -1px; }
+
+.aviso-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.aviso-lista li::marker { color: var(--mata); }
 
 /* ----------------------------------------------------------------- fila --- */
 
@@ -392,23 +522,31 @@ html, body {
 }
 
 .fila-caixa {
-  padding: 14px 8px;
-  border-radius: 14px;
+  padding: 16px 8px 14px;
+  border-radius: var(--raio);
   background: var(--branco);
-  border: 3px solid var(--borda);
+  border: 2px solid var(--linha);
 }
 
 .fila-caixa .numero {
   display: block;
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: 2.2rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--mata);
 }
 
 .fila-caixa .rotulo {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #3d5147;
+  display: block;
+  margin-top: 4px;
+  font-family: var(--rf-fonte-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 
 /* Quem prefere menos movimento na tela não recebe animação nenhuma. */
@@ -431,14 +569,14 @@ html, body {
   flex-direction: column;
   gap: 6px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .campo-entrada {
-  min-height: 56px;
-  padding: 0 14px;
-  border: 3px solid var(--borda);
-  border-radius: 14px;
+  min-height: 60px;
+  padding: 0 16px;
+  border: 2px solid var(--linha-forte);
+  border-radius: var(--raio-pequeno);
   background: var(--branco);
   color: var(--tinta);
   font: inherit;
@@ -447,8 +585,8 @@ html, body {
 
 .campo-entrada:focus {
   outline: none;
-  border-color: var(--verde);
-  box-shadow: inset 0 0 0 2px var(--acento);
+  border-color: var(--mata);
+  box-shadow: 0 0 0 3px var(--broto-claro);
 }
 
 .campo-conta {
@@ -457,7 +595,9 @@ html, body {
   align-items: center;
   gap: 4px 10px;
   font-size: 0.95rem;
-  color: #3d5147;
+  color: var(--texto-suave);
 }
 
-.campo-conta .botao-voltar { padding: 0; }
+.campo-conta b { color: var(--tinta); font-weight: 600; }
+
+.campo-conta .botao-voltar { padding: 0; min-height: 44px; }

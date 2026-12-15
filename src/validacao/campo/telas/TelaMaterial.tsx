@@ -8,7 +8,7 @@
    Duas consequências práticas:
 
    · quando o modelo tem pouca certeza, a interface muda de tom (o aviso fica
-     laranja e o texto diz "não tenho certeza") em vez de continuar exibindo uma
+     tracejado e o texto diz "não tenho certeza") em vez de continuar exibindo uma
      sugestão com cara de resposta certa
    · a correção é registrada, e vira dado de retreino. O catador que corrige o
      app está ensinando o modelo do próximo mês, e essa é a única fonte de dado
@@ -16,7 +16,8 @@
 --------------------------------------------------------------------------- */
 import React from 'react';
 import type { ClasseMaterial } from '../../dominio/tipos.js';
-import { MATERIAIS, ROTULOS_MATERIAL, ICONES_MATERIAL } from '../material.js';
+import { MATERIAIS, ROTULOS_MATERIAL } from '../material.js';
+import { IconeMaterial } from '../icones.js';
 
 interface Props {
   /** Sugestão do modelo, ou null quando ele não está disponível. */
@@ -41,10 +42,8 @@ export default function TelaMaterial({
 
         {sugestao && (
           <div className={'sugestao' + (sugestao.confiavel ? '' : ' duvida')}>
-            <span className="icone" style={{ fontSize: '2rem' }}>
-              {ICONES_MATERIAL[sugestao.classe]}
-            </span>
-            <span>
+            <span className="sugestao-icone"><IconeMaterial classe={sugestao.classe} tamanho={30} /></span>
+            <span className="sugestao-texto">
               {sugestao.confiavel
                 ? <>Parece <b>{ROTULOS_MATERIAL[sugestao.classe]}</b></>
                 : <>Não tenho certeza. Pode ser <b>{ROTULOS_MATERIAL[sugestao.classe]}</b></>}
@@ -62,14 +61,14 @@ export default function TelaMaterial({
         )}
 
         <div className="material-lista">
-          {MATERIAIS.map(({ classe, rotulo, icone }) => (
+          {MATERIAIS.map(({ classe, rotulo }) => (
             <button
               key={classe}
               className="material-item"
               aria-pressed={escolhido === classe}
               onClick={() => aoEscolher(classe)}
             >
-              <span className="icone">{icone}</span>
+              <IconeMaterial classe={classe} tamanho={40} className="icone" />
               {rotulo}
             </button>
           ))}

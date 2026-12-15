@@ -11,6 +11,7 @@
 import React from 'react';
 import type { SituacaoFila } from '../../dominio/tipos.js';
 import { ROTULOS_MATERIAL } from '../material.js';
+import { IconeAtencao, IconeCamera } from '../icones.js';
 import type { RegistroGuardado } from '../../armazenamento/bd.js';
 
 interface PropsInicio {
@@ -69,7 +70,8 @@ export function TelaInicio({
 
         {diasAteApagar !== null && diasAteApagar <= DIAS_DE_AVISO && (
           <div className="aviso" role="status">
-            <b>
+            <b className="aviso-titulo">
+              <IconeAtencao tamanho={24} />
               {diasAteApagar <= 0
                 ? 'Há fotos sendo apagadas hoje.'
                 : `Há fotos que serão apagadas em ${diasAteApagar} ${diasAteApagar === 1 ? 'dia' : 'dias'}.`}
@@ -81,7 +83,7 @@ export function TelaInicio({
 
         {conta.nuvemConfigurada && !podeEnviar && (
           <div className="aviso" role="status">
-            <b>Entre para as coletas chegarem à coordenação.</b>
+            <b className="aviso-titulo"><IconeAtencao tamanho={24} /> Entre para as coletas chegarem à coordenação.</b>
             <span>Sem entrar, elas ficam guardadas só neste celular. É só uma vez.</span>
             <button className="botao-voltar" onClick={aoEntrar}>Entrar →</button>
           </div>
@@ -104,7 +106,7 @@ export function TelaInicio({
 
       <div className="campo-rodape">
         <button className="botao botao-principal botao-gigante" onClick={aoRegistrar}>
-          <span style={{ fontSize: '2.4rem' }} aria-hidden="true">📷</span>
+          <IconeCamera tamanho={44} />
           Nova coleta
         </button>
         {podeEnviar && aEnviar > 0 && (
@@ -153,7 +155,11 @@ export function TelaFila({ registros, situacoes, aoVoltar, aoExportar }: PropsFi
                 })}
                 {' · '}
                 {ROTULOS_MATERIAL[registro.conteudo.classificacao.classeFinal]}
-                {registro.sinalizacoes.length > 0 && ' ⚠'}
+                {registro.sinalizacoes.length > 0 && (
+                  <span className="marca-conferir" title="vai passar por conferência">
+                    <IconeAtencao tamanho={18} />
+                  </span>
+                )}
               </span>
               <b>{registro.conteudo.pesoKg} kg</b>
               <span className="campo-dica">{TEXTO_SITUACAO[situacoes.get(id) ?? 'pendente']}</span>

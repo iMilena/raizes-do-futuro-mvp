@@ -74,6 +74,16 @@ export const CONFIG_PADRAO: ConfigDeteccao = {
   },
 };
 
+/** O material como aparece no meio de uma frase para quem coleta: com acento, e
+ *  não o código interno da classe ("papelao"). */
+const NOME_NO_TEXTO: Record<ClasseMaterial, string> = {
+  PET: 'PET',
+  aluminio: 'alumínio',
+  vidro: 'vidro',
+  papelao: 'papelão',
+  outros: 'outros materiais',
+};
+
 const minutosEntre = (a: string, b: string): number =>
   Math.abs(new Date(a).getTime() - new Date(b).getTime()) / 60000;
 
@@ -274,14 +284,15 @@ export function detectarPesoIncoerente(
   if (kgPorQuadro >= faixa[0] && kgPorQuadro <= faixa[1]) return null;
 
   const pesado = kgPorQuadro > faixa[1];
+  const material = NOME_NO_TEXTO[candidato.classificacao.classeFinal];
   return {
     codigo: 'peso_incoerente',
     gravidade: 'atencao',
     motivo: pesado
-      ? `A foto mostra pouco material para ${candidato.pesoKg} kg de ${candidato.classificacao.classeFinal}. `
+      ? `A foto mostra pouco material para ${candidato.pesoKg} kg de ${material}. `
         + 'Vale conferir a balança e o enquadramento da foto.'
       : `A foto mostra bastante material para apenas ${candidato.pesoKg} kg de `
-        + `${candidato.classificacao.classeFinal}. Vale conferir a balança e o enquadramento da foto.`,
+        + `${material}. Vale conferir a balança e o enquadramento da foto.`,
     detalhes: {
       ocupacaoDaFoto: `${Math.round(ocupacao * 100)}%`,
       kgPorQuadroCheio: arredondar(kgPorQuadro),
