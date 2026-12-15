@@ -50,7 +50,9 @@ siga o [README do modelo](../modelo/README.md), que termina gravando
 
 Com o envio de fotos desligado (o padrão), as fotos reais saem do celular por
 aqui. Com ele ligado, a Conferência tem **baixar fotos para treinar a IA**, que
-monta o mesmo ZIP com as fotos que chegaram à base. No app de campo: **Minhas coletas → Exportar para a
+monta o mesmo ZIP com as fotos que chegaram à base; e o comando
+`raizes_modelo.retreinar` baixa essas fotos e retreina a IA sem ZIP nenhum (ver
+o [README do modelo](../modelo/README.md)). No app de campo: **Minhas coletas → Exportar para a
 coordenação → Preparar arquivo**, e depois **Enviar** (WhatsApp, Drive, e-mail)
 ou **Salvar no celular** (vai para Downloads). Quando faltam 7 dias para alguma
 foto ser apagada pelo prazo, a tela inicial avisa e leva para a exportação.

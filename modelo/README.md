@@ -151,6 +151,40 @@ pior que não classificar.
 públicos juntos, porque são a distribuição de verdade (areia, sol a pino, lona
 azul, material molhado).
 
+### Com as fotos da base, num comando só
+
+Precisa do envio de fotos ligado (ver "Fotos das coletas" em
+[../docs/SUPABASE.md](../docs/SUPABASE.md)). No PowerShell, dentro de `modelo/`:
+
+```powershell
+$env:SUPABASE_URL = "https://xxxx.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY = "..."   # só nesta janela, nunca em arquivo
+.venv/Scripts/python.exe -m raizes_modelo.retreinar
+```
+
+O comando baixa as fotos, afina o modelo em produção com elas, compara os dois e
+**só troca os arquivos de `public/modelo/` se o novo acertar mais** nas fotos de
+teste da ilha sem cair mais de `queda_publica_maxima` nas públicas. No fim apaga
+deste computador as fotos que baixou (`--manter-fotos` guarda). Nada é publicado:
+se o modelo foi aceito, ele lista os arquivos para o commit e o PR.
+
+- **Entram** as coletas aprovadas e as que não têm alerta grave. **Ficam de
+  fora** as rejeitadas, as de foto repetida, e as de pilha recontada ou sequência
+  improvável que ninguém conferiu. Quanto mais a coordenação confere, melhor o
+  dado.
+- **Mínimo de 150 fotos** (`retreino.minimo_fotos`). Mesmo com 150, o teste tem
+  umas 20 imagens: leia um ganho pequeno com desconfiança.
+- **Rode uma vez por mês, antes do expurgo** das fotos: foto apagada não treina.
+- O resultado de cada rodada, aceita ou não, fica em `relatorios/retreinos.json`.
+- **Na primeira vez** o checkpoint do modelo em produção não existe em
+  `checkpoints/em-producao.pt`. O comando baixa os dados públicos e treina a base
+  de novo, com a mesma receita e semente (40 a 90 minutos a mais). Nessa rodada a
+  comparação é com essa base refeita, e não com o arquivo exato que está no ar.
+- A temperatura e o limiar de confiança continuam calibrados com os dados
+  públicos, não com as fotos da ilha.
+
+### Passo a passo, com fotos exportadas do celular
+
 1. Junte as fotos em `dados/boipeba/<classe>/`. O app de campo já entrega
    assim: **Minhas coletas → Exportar para a coordenação** gera um ZIP que,
    descompactado dentro de `modelo/dados/`, põe cada foto na pasta certa (ver

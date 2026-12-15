@@ -70,6 +70,9 @@ O expurgo apaga `familias`, `condicoes`, `extrato` e `propostas` daquela famíli
 **3. Fotos das coletas** (só se o envio de fotos estiver ligado, migração 08). Na máquina do gestor, com a chave de serviço só no terminal:
 
 ```bash
+# antes de apagar: retreinar a IA com as fotos do mês (modelo/README.md), dentro de modelo/
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... python -m raizes_modelo.retreinar
+
 SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs           # confere a lista
 SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/expurgar-fotos.mjs --apagar  # apaga
 ```

@@ -94,3 +94,16 @@ afinamento:
   # Mantém as fotos públicas junto no treino, para o modelo não esquecer o que
   # já sabia ao ver 300 fotos novas.
   proporcao_dados_publicos: 0.5
+
+retreino:
+  # Comando único com as fotos da base: `python -m raizes_modelo.retreinar`.
+  #
+  # Abaixo disto não treina. Com poucas fotos, o teste fica com uma dúzia de
+  # imagens e "melhorou" vira sorte.
+  minimo_fotos: 150
+  # Quanto o acerto (F1 macro) nas fotos públicas pode cair, no máximo, para o
+  # modelo novo ser aceito. Melhorar na ilha desaprendendo o resto não vale.
+  queda_publica_maxima: 0.03
+  # Checkpoint do modelo que está em produção. Vai para o git de propósito: o
+  # próximo retreino parte dele, em qualquer computador.
+  checkpoint_producao: checkpoints/em-producao.pt
