@@ -18,7 +18,7 @@
 --------------------------------------------------------------------------- */
 import type { ClasseMaterial, ConteudoRegistro, RegistroEvidencia, Sinalizacao } from '../dominio/tipos.js';
 import { distanciaHamming, LIMIAR_HAMMING_PADRAO } from './phash.js';
-import { dentroDoTerritorio, distanciaMetros } from './geohash.js';
+import { dentroDoTerritorio, distanciaMetros, PREFIXOS_TERRITORIO } from './geohash.js';
 
 export interface ConfigDeteccao {
   /** Abaixo disto, o material não é classificado sozinho: vai para revisão. */
@@ -39,6 +39,11 @@ export interface ConfigDeteccao {
   velocidadeMaximaKmh: number;
   /** Faixa de kg por quadro cheio de foto, por material. */
   faixaKgPorQuadro: Record<ClasseMaterial, [number, number]>;
+  /**
+   * Prefixos de geohash da área de operação. Coleta fora deles é sinalizada.
+   * `null` (ou lista vazia) desliga a checagem: coleta em qualquer lugar.
+   */
+  prefixosTerritorio: string[] | null;
 }
 
 /**
@@ -72,6 +77,10 @@ export const CONFIG_PADRAO: ConfigDeteccao = {
     papelao: [0.5, 45],
     outros: [0.1, 80],
   },
+  /* Desligado: a coleta vale em qualquer área. Decisão de operação, enquanto o
+     projeto testa e opera fora de Boipeba. Para voltar a sinalizar coleta fora
+     da ilha, troque por PREFIXOS_TERRITORIO (geohash.ts). */
+  prefixosTerritorio: null,
 };
 
 const minutosEntre = (a: string, b: string): number =>
@@ -314,8 +323,12 @@ export function detectarConfiancaBaixa(
   };
 }
 
-export function detectarForaDoTerritorio(candidato: ConteudoRegistro): Sinalizacao | null {
-  if (dentroDoTerritorio(candidato.geohash)) return null;
+export function detectarForaDoTerritorio(
+  candidato: ConteudoRegistro,
+  prefixos: string[] | null = PREFIXOS_TERRITORIO,
+): Sinalizacao | null {
+  if (!prefixos?.length) return null; // sem área definida, qualquer lugar vale
+  if (dentroDoTerritorio(candidato.geohash, prefixos)) return null;
   return {
     codigo: 'fora_do_territorio',
     gravidade: 'atencao',
@@ -347,6 +360,6 @@ export function analisar(
     detectarPilhaRecontada(candidato, anteriores, cfg),
     detectarSequenciaImprovavel(candidato, anteriores, cfg),
     detectarPesoIncoerente(candidato, cfg),
-    detectarForaDoTerritorio(candidato),
+    detectarForaDoTerritorio(candidato, cfg.prefixosTerritorio),
   ].filter((s): s is Sinalizacao => s !== null);
 }
