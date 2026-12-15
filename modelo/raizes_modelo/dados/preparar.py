@@ -27,25 +27,19 @@ def contar_conjunto(dir_conjunto: Path) -> dict[str, int]:
     }
 
 
-def principal() -> None:
-    p = argparse.ArgumentParser(description="Baixa e organiza os datasets públicos")
-    p.add_argument("--config", default=None)
-    p.add_argument("--so", choices=["trashnet", "taco"], default=None,
-                   help="baixa só uma fonte (útil quando o Flickr está lento)")
-    args = p.parse_args()
-
-    cfg = carregar(args.config)
+def preparar(cfg, so: str | None = None) -> dict[str, int]:
+    """Baixa e organiza os datasets públicos. Devolve a contagem por classe."""
     fixar_semente(cfg["semente"])
     dir_dados = cfg.dir_dados
     dir_dados.mkdir(parents=True, exist_ok=True)
 
     conf_dados = cfg["dados"]
-    if conf_dados["trashnet"]["usar"] and args.so in (None, "trashnet"):
+    if conf_dados["trashnet"]["usar"] and so in (None, "trashnet"):
         trashnet.preparar(
             conf_dados["trashnet"]["url"], dir_dados,
             papel_como_papelao=conf_dados["trashnet"]["papel_como_papelao"],
         )
-    if conf_dados["taco"]["usar"] and args.so in (None, "taco"):
+    if conf_dados["taco"]["usar"] and so in (None, "taco"):
         t = conf_dados["taco"]
         taco.preparar(
             t["url_anotacoes"], dir_dados,
@@ -68,6 +62,16 @@ def principal() -> None:
     if faltando:
         print(f"\nATENÇÃO: classes com menos de 100 exemplos: {faltando}. "
               "O relatório por classe vai ficar instável, considere aumentar max_imagens do TACO.")
+    return contagem
+
+
+def principal() -> None:
+    p = argparse.ArgumentParser(description="Baixa e organiza os datasets públicos")
+    p.add_argument("--config", default=None)
+    p.add_argument("--so", choices=["trashnet", "taco"], default=None,
+                   help="baixa só uma fonte (útil quando o Flickr está lento)")
+    args = p.parse_args()
+    preparar(carregar(args.config), args.so)
 
 
 if __name__ == "__main__":
