@@ -15,6 +15,7 @@
 import React from 'react';
 import type { ClasseMaterial, Sinalizacao } from '../../dominio/tipos.js';
 import { ROTULOS_MATERIAL } from '../material.js';
+import { IconeAtencao, IconeConfere } from '../icones.js';
 
 interface PropsConfirmacao {
   material: ClasseMaterial;
@@ -47,7 +48,7 @@ export function TelaConfirmacao({
 
       <div className="campo-rodape">
         <button className="botao botao-principal" disabled={salvando} onClick={aoSalvar}>
-          {salvando ? 'Guardando…' : '✓ Guardar coleta'}
+          {salvando ? 'Guardando…' : <><IconeConfere tamanho={26} /> Guardar coleta</>}
         </button>
       </div>
     </>
@@ -69,7 +70,7 @@ export function TelaSucesso({
     <>
       <div className="campo-corpo">
         <div className="sucesso">
-          <span className="marca" aria-hidden="true">✓</span>
+          <span className="marca"><IconeConfere tamanho={44} /></span>
           <h2 className="campo-pergunta">Coleta guardada</h2>
           <p className="campo-dica">
             {pesoTexto} kg de {ROTULOS_MATERIAL[material]}. Vai subir sozinha quando pegar internet.
@@ -78,13 +79,13 @@ export function TelaSucesso({
 
         {sinalizacoes.length > 0 && (
           <div className="aviso">
-            <b>Esta coleta vai passar por conferência.</b>
+            <b className="aviso-titulo"><IconeAtencao tamanho={24} /> Esta coleta vai passar por conferência.</b>
             <span>
               {sinalizacoes.length === 1
                 ? 'O aplicativo achou uma coincidência com outro registro:'
                 : 'O aplicativo achou coincidências com outros registros:'}
             </span>
-            <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+            <ul className="aviso-lista">
               {sinalizacoes.map(s => <li key={s.codigo}>{s.motivo}</li>)}
             </ul>
             <span>A coleta está guardada. A coordenação vai olhar e falar com você.</span>

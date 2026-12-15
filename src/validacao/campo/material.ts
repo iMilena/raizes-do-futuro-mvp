@@ -19,12 +19,15 @@ export const ROTULOS_MATERIAL: Record<ClasseMaterial, string> = {
   outros: 'Outros',
 };
 
-export const ICONES_MATERIAL: Record<ClasseMaterial, string> = {
-  PET: '🧴',
-  aluminio: '🥫',
-  vidro: '🍾',
-  papelao: '📦',
-  outros: '🗑️',
+/** Nome do desenho de cada material, em icones.tsx (traço da marca, sem emoji). */
+export type NomeIconeMaterial = 'garrafa' | 'lata' | 'vidro' | 'caixa' | 'saco';
+
+export const ICONES_MATERIAL: Record<ClasseMaterial, NomeIconeMaterial> = {
+  PET: 'garrafa',
+  aluminio: 'lata',
+  vidro: 'vidro',
+  papelao: 'caixa',
+  outros: 'saco',
 };
 
 export const MATERIAIS = CLASSES_MATERIAL.map(classe => ({

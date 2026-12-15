@@ -12,6 +12,7 @@
    o pHash dela, 64 bits que não reconstroem imagem nenhuma.
 --------------------------------------------------------------------------- */
 import React, { useRef } from 'react';
+import { IconeCamera } from '../icones.js';
 
 interface Props {
   previa: string | null;
@@ -33,7 +34,7 @@ export default function TelaFoto({ previa, analisando, aoEscolherFoto, aoContinu
 
         {previa
           ? <img className="foto-previa" src={previa} alt="foto da coleta" />
-          : <div className="foto-vazia" aria-hidden="true">📷</div>}
+          : <div className="foto-vazia" aria-hidden="true"><IconeCamera tamanho={64} /></div>}
 
         <input
           ref={entrada}
@@ -52,7 +53,7 @@ export default function TelaFoto({ previa, analisando, aoEscolherFoto, aoContinu
 
       <div className="campo-rodape">
         <button className="botao botao-secundario" onClick={() => entrada.current?.click()}>
-          {previa ? 'Tirar outra foto' : '📷 Abrir a câmera'}
+          {previa ? 'Tirar outra foto' : <><IconeCamera tamanho={26} /> Abrir a câmera</>}
         </button>
         <button
           className="botao botao-principal"

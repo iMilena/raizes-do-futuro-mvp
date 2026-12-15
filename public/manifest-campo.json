@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f4ec",
-  "theme_color": "#2e5a3e",
+  "background_color": "#f3f5f0",
+  "theme_color": "#1f4d33",
   "lang": "pt-BR",
   "_nota_icones": "192 e 512 são os tamanhos que o Android exige para oferecer a instalação na tela inicial; sem os dois, o navegador simplesmente não mostra o convite. Os arquivos têm margem de segurança e fundo sólido porque `maskable` é recortado pelo lançador (círculo, quadrado arredondado, gota), e fundo transparente vira preto em parte deles.",
   "icons": [
