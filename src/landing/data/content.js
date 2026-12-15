@@ -252,8 +252,8 @@ export const cofre = {
      com 2 de 3, e ver a terceira assinatura em aberto é o que mostra que ela
      não é enfeite. */
   assinaturas: [
-    { id: 'viva', rotulo: 'Equipe de território', sub: 'presença no território', inicial: true },
-    { id: 'detrash', rotulo: 'Verificação ambiental', sub: 'validação da coleta', inicial: true },
+    { id: 'territorio', rotulo: 'Equipe de território', sub: 'presença no território', inicial: true },
+    { id: 'verificacao', rotulo: 'Verificação ambiental', sub: 'validação da coleta', inicial: true },
     { id: 'comunidade', rotulo: 'Representante comunitário', sub: 'voz da comunidade', inicial: false },
   ],
   liberado: (n) => `Liberado por criança/mês. ${n} de 3 assinaturas reunidas e compromissos comprovados.`,

@@ -76,12 +76,14 @@ Nenhum código pode fazer isso por você, e é assim que deve ser:
 
 ```sql
 insert into papeis (user_id, papel, nome, organizacao, signatario) values
-  ('<uuid-1>', 'gestor',    'Nome da pessoa', 'Equipe de território', 'viva'),
-  ('<uuid-2>', 'validador', 'Nome da pessoa', 'Verificação ambiental', 'detrash'),
-  ('<uuid-3>', 'coletor',   'Nome da pessoa', 'Comunidade',      null);
+  ('<uuid-1>', 'gestor',    'Nome da pessoa', 'Equipe de território',  'territorio'),
+  ('<uuid-2>', 'validador', 'Nome da pessoa', 'Verificação ambiental', 'verificacao'),
+  ('<uuid-3>', 'coletor',   'Nome da pessoa', 'Comunidade',            null);
 ```
 
 Signatários diferentes de propósito: com o mesmo `signatario` em duas linhas, o 2-de-3 volta a poder ser cumprido por uma organização só.
+
+Os três valores possíveis de `signatario` são `territorio` (equipe de território), `verificacao` (verificação ambiental) e `comunidade` (representante comunitário). Uma base criada antes deles precisa da [migração 09](#signatários-do-cofre-com-nomes-de-função-migração-09).
 
 ### Verificando que funciona
 
@@ -92,6 +94,18 @@ npm test -- autorizacao
 A suíte roda contra o banco de verdade e é escalonada: sem a migração, avisa o que falta; com a migração, confere que anônimo não recebe linha nenhuma — **inclusive nas views de dinheiro**, que é o furo clássico de RLS (view sem `security_invoker` roda com os direitos de quem a criou e devolve linhas que a policy da tabela negaria). Com `SUPABASE_TEST_EMAIL` e `SUPABASE_TEST_SENHA` de um usuário com papel, confere também papel, recusa de assinatura por outra organização e o ciclo completo do consentimento (recusa sem, aceita com, desaparece ao revogar, registro não apagável).
 
 Um detalhe que engana: RLS sem policy devolve **200 com lista vazia**, não 403. O teste afirma "não veio linha", não "veio erro" — confundir os dois é o jeito mais fácil de achar que se está protegido sem estar.
+
+## Signatários do cofre com nomes de função (migração 09)
+
+Migração: [`supabase/migracoes/09-signatarios-neutros.sql`](../supabase/migracoes/09-signatarios-neutros.sql).
+
+Os signatários do cofre passaram a ser identificados pela função, e não pelo nome de uma organização: `territorio`, `verificacao` e `comunidade`. O modelo continua 2-de-3.
+
+A migração troca a regra (CHECK) de `papeis.signatario` e `assinaturas.signatario` e converte as linhas já gravadas com os ids anteriores. Rode no SQL Editor, depois da 02. Ela é idempotente, e numa base nova, criada com o `schema.sql` e a 02 atuais, só recria as mesmas regras. No fim, a consulta de conferência deve voltar vazia.
+
+**Rode antes de publicar o app novo.** O app novo assina com os ids novos, e uma base sem a 09 recusa essas assinaturas (aparecem como recusadas no painel). O caminho contrário é seguro: um celular com o app antigo, ou com assinatura antiga presa na fila, tem os ids traduzidos pelo app ao abrir e ao enviar.
+
+Para conferir: `npm test -- autorizacao` tenta assinar em nome de cada signatário pelo id novo.
 
 ## O canal da família, sem conta
 
@@ -151,7 +165,7 @@ As 18 regras foram conferidas num Postgres de verdade, com papéis simulados: gr
 ```sql
 insert into papeis (user_id, papel, nome, organizacao, signatario) values
   ('<uuid-do-catador>', 'coletor',   'Nome que aparece no celular', 'Comunidade', null),
-  ('<uuid-da-coord>',   'validador', 'Nome de quem confere',        'Equipe de território', 'viva');
+  ('<uuid-da-coord>',   'validador', 'Nome de quem confere',        'Equipe de território', 'territorio');
 ```
 
 4. **Na Vercel**, em *Settings → Environment Variables*, crie `VITE_SUPABASE_URL` (a *Project URL*) e `VITE_SUPABASE_ANON_KEY` (a chave *anon public*), e publique de novo. O build escreve o `supabase.json` do site a partir delas (ver `vite.config.js`); o `public/supabase.json` local continua fora do git.

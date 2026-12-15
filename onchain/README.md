@@ -34,6 +34,12 @@ A devnet limita airdrops por IP. O script tenta 5 vezes; se não conseguir:
 2. Peça 2 SOL em https://faucet.solana.com
 3. Rode o script de novo (ele reaproveita as mesmas chaves de `./chaves`)
 
+## Chaves dos signatários
+
+Os três signatários do cofre são identificados pela função: `territorio` (equipe de território), `verificacao` (verificação ambiental) e `comunidade` (representante comunitário). As chaves ficam em `./chaves/signatario-territorio.json`, `signatario-verificacao.json` e `signatario-comunidade.json`.
+
+Um cofre implantado antes desses nomes tem as chaves com o nome antigo da organização. Para continuar usando o mesmo cofre, renomeie os dois arquivos para os nomes acima: a chave é a mesma, só o nome do arquivo muda. Sem isso, `implantar-devnet.mjs` gera chaves novas (e um cofre novo) e `liberar-bonus.mjs` avisa que não achou a chave.
+
 ## Segurança
 
 As chaves em `./chaves` são exclusivamente de teste (devnet — sem valor real). Mesmo assim, não use essas chaves para nada além da demo. Em produção: chaves dos signatários em dispositivos separados de cada organização e cofre no padrão Squads.

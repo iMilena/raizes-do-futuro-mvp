@@ -4,8 +4,8 @@
 -- Substitui o desenho de "estado inteiro num blob JSON". Aquele modelo tinha
 -- dois defeitos que impedem uso real:
 --
---   1. last-write-wins: o coletor registra no celular, o Instituto Vivá valida
---      no notebook, e quem gravar por último apaga o trabalho do outro.
+--   1. last-write-wins: o coletor registra no celular, a equipe de território
+--      valida no notebook, e quem gravar por último apaga o trabalho do outro.
 --   2. o histórico auditável vivia DENTRO do blob — ou seja, uma gravação
 --      atrasada podia apagar transações já registradas. Justamente o oposto
 --      do que um registro de auditoria precisa ser.
@@ -106,7 +106,7 @@ create table if not exists propostas (
 -- signatário assinar duas vezes é impossível — sem código de aplicação.
 create table if not exists assinaturas (
   proposta_id bigint not null references propostas(id) on delete cascade,
-  signatario  text   not null check (signatario in ('viva','detrash','comunidade')),
+  signatario  text   not null check (signatario in ('territorio','verificacao','comunidade')),
   assinado_em timestamptz not null default now(),
   primary key (proposta_id, signatario)
 );

@@ -10,7 +10,7 @@
 -- NUNCA VIA a reclamação.
 --
 -- Isso é pior do que não ter canal nenhum: o app aceita a reclamação, diz à
--- pessoa que o Instituto Vivá vai olhar, e o registro fica invisível. Descoberto
+-- pessoa que a equipe de território vai olhar, e o registro fica invisível. Descoberto
 -- rodando a suíte com sessão de verdade — a reclamação depositada pelo celular
 -- não chegava ao aparelho de quem valida, e a família sem consentimento é
 -- justamente o caso mais provável de haver erro a contestar.

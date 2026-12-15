@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import * as nuvem from '../lib/nuvem.js';
 import * as sinc from '../lib/sincronizacao.js';
+import { normalizarSignatario } from '../lib/signatarios.js';
 
 const KEY = 'raizes-mvp-v2';
 
@@ -18,11 +19,23 @@ export const SPLIT = { renda: 0.6, fundo: 0.25, operacao: 0.15 };
    exatamente onde alguém precisa ver DE QUEM se está esperando assinatura. Sigla
    segue a mesma decisão do menu, que trocou emoji por marca curta. */
 export const SIGNATARIOS = [
-  { id: 'viva', nome: 'Equipe de território', papel: 'Mobilização e validação social', iniciais: 'ET', endereco: null },
-  { id: 'detrash', nome: 'Verificação ambiental', papel: 'Validação da coleta', iniciais: 'VA', endereco: null },
+  { id: 'territorio', nome: 'Equipe de território', papel: 'Mobilização e validação social', iniciais: 'ET', endereco: null },
+  { id: 'verificacao', nome: 'Verificação ambiental', papel: 'Validação da coleta', iniciais: 'VA', endereco: null },
   { id: 'comunidade', nome: 'Representante Comunitário', papel: 'Controle social do território', iniciais: 'RC', endereco: null },
 ];
-export const signatarioPor = id => SIGNATARIOS.find(s => s.id === id);
+export { normalizarSignatario };
+export const signatarioPor = id => SIGNATARIOS.find(s => s.id === normalizarSignatario(id));
+
+/** Traduz os ids antigos de signatário num estado salvo antes da migração 09. */
+export function normalizarSignatariosDoEstado(s) {
+  for (const p of s?.propostas || []) {
+    if (Array.isArray(p.assinaturas)) p.assinaturas = [...new Set(p.assinaturas.map(normalizarSignatario))];
+  }
+  for (const t of s?.transacoes || []) {
+    if (t?.signatario) t.signatario = normalizarSignatario(t.signatario);
+  }
+  return s;
+}
 
 export const TIPOS_TX = {
   'GÊNESE': { rot: 'Implantação do cofre multisig', cor: '#8a5cf6' },
@@ -494,7 +507,7 @@ function seed() {
       },
     ],
     propostas: [
-      { id: 1, familiaId: 2, condicaoId: 3, valor: BONUS_POR_CRIANCA * 3, assinaturas: ['viva'], status: 'aguardando', signature: null },
+      { id: 1, familiaId: 2, condicaoId: 3, valor: BONUS_POR_CRIANCA * 3, assinaturas: ['territorio'], status: 'aguardando', signature: null },
       { id: 2, familiaId: 3, condicaoId: 4, valor: BONUS_POR_CRIANCA * 1, assinaturas: [], status: 'reservada', signature: null },
     ],
     nextId: 100, // mantido só para estados salvos antes de novoId(); não é mais usado
@@ -518,7 +531,7 @@ function seed() {
   pushTx(state, 'LIBERAÇÃO', `Cofre executou proposta: ${fmt(bonusMaria)} para a conta Decaf de Maria de Lourdes (assinaturas: equipe de território + verificação ambiental)`, bonusMaria);
 
   pushTx(state, 'PROPOSTA', `Proposta #1 criada: ${fmt(BONUS_POR_CRIANCA * 3)} para José Raimundo, Matrícula escolar validada pela equipe de território`, 0, { propostaId: 1 });
-  pushTx(state, 'ASSINATURA', 'Equipe de território assinou a proposta #1 (1 de 2 necessárias)', 0, { propostaId: 1, signatario: 'viva' });
+  pushTx(state, 'ASSINATURA', 'Equipe de território assinou a proposta #1 (1 de 2 necessárias)', 0, { propostaId: 1, signatario: 'territorio' });
   pushTx(state, 'RESERVA', `Comprovação de Ana Cláudia validada, ${fmt(BONUS_POR_CRIANCA)} reservado (família ainda sem conta ${PROVIDER_CARTEIRA}); liberação retroativa garantida`, 0, { propostaId: 2 });
 
   return state;
@@ -1057,10 +1070,11 @@ function reducer(state, action) {
 
     case 'ASSINAR_PROPOSTA': {
       const p = s.propostas.find(p => p.id === action.propostaId);
-      if (p && p.status === 'aguardando' && !p.assinaturas.includes(action.signatario)) {
-        p.assinaturas.push(action.signatario);
-        const sig = signatarioPor(action.signatario);
-        pushTx(s, 'ASSINATURA', `${sig?.nome || action.signatario} assinou a proposta #${p.id} (${p.assinaturas.length} de ${s.cofre.limiar} necessárias)`, 0, { propostaId: p.id, signatario: action.signatario });
+      const quem = normalizarSignatario(action.signatario);
+      if (p && p.status === 'aguardando' && !p.assinaturas.includes(quem)) {
+        p.assinaturas.push(quem);
+        const sig = signatarioPor(quem);
+        pushTx(s, 'ASSINATURA', `${sig?.nome || quem} assinou a proposta #${p.id} (${p.assinaturas.length} de ${s.cofre.limiar} necessárias)`, 0, { propostaId: p.id, signatario: quem });
         if (p.assinaturas.length >= s.cofre.limiar) executarProposta(s, p);
       }
       return s;
@@ -1103,7 +1117,7 @@ export function StoreProvider({ children }) {
       const saved = localStorage.getItem(KEY);
       if (saved) {
         const s = JSON.parse(saved);
-        if (s && s.cofre && s.transacoes) return s; // ignora estados de versões antigas
+        if (s && s.cofre && s.transacoes) return normalizarSignatariosDoEstado(s); // ignora estados de versões antigas
       }
     } catch (e) { /* segue com o seed */ }
     return seed();

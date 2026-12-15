@@ -318,7 +318,7 @@ if (temContestacoes) {
 
 /* ------------------------------------------------ 2-de-3 de verdade ------- */
 secao('6. Ninguém assina em nome de outra organização');
-const ORGS = ['viva', 'detrash', 'comunidade'];
+const ORGS = ['territorio', 'verificacao', 'comunidade'];
 const minha = papel.signatario;
 ok(true, `este usuário assina como: ${minha || 'nenhuma (não é signatário)'}`);
 

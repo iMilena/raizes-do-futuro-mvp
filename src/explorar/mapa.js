@@ -112,7 +112,7 @@ export function criarMapa({ mapaEl, mundoEl, nuvensEl, bordaEl, contadorEl, redu
     contar: () => itensRecolhidos++,
   };
   const praias = PRAIAS_COM_COLETA.map(([a, b, n]) => cenaPraia(m, a, b, n, 1));
-  const cenas = [...praias, cenaPesagem(m, L0.pesagem), cenaRoda(m, L0.viva), cenaFeira(m, L0.feira), cenaEscola(m, L0.escola)];
+  const cenas = [...praias, cenaPesagem(m, L0.pesagem), cenaRoda(m, L0.territorio), cenaFeira(m, L0.feira), cenaEscola(m, L0.escola)];
   const barcos = BARCOS.map((b) => ({ ...b }));
 
   /* ---------------------------------------------------------- nuvens -- */

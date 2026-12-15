@@ -26,7 +26,7 @@ Isso é deliberado: a família de Boipeba usa conta custodiada e **não tem ETH 
 
 ## Padrão de proxy da Rede Recy
 
-Sem constructor com estado: toda a configuração está em **`initialize(institutoViva, deTrash, representanteComunitario)`** (os dois primeiros nomes são herança: hoje são a equipe de território e a verificação ambiental do Raízes), chamada uma única vez. É exatamente o que o contrato principal da Rede Recy usa para criar o proxy do piloto — basta enviar este `.sol` para o contato da Recy e informar os 3 endereços signatários. (Eles mencionaram que vão chamar `initialize` para criar o proxy do nosso piloto.)
+Sem constructor com estado: toda a configuração está em **`initialize(equipeTerritorio, verificacaoAmbiental, representanteComunitario)`**, chamada uma única vez. É exatamente o que o contrato principal da Rede Recy usa para criar o proxy do piloto — basta enviar este `.sol` para o contato da Recy e informar os 3 endereços signatários. (Eles mencionaram que vão chamar `initialize` para criar o proxy do nosso piloto.)
 
 ## Testar por conta própria (Remix, ~10 min)
 

@@ -30,8 +30,8 @@ pragma solidity ^0.8.24;
  *
  *  Governança Raízes do Futuro embutida no validateAsk:
  *    a liberação exige APROVACOES_NECESSARIAS (2) validações de signatários distintos
- *    entre Instituto Vivá, DeTrash e Representante Comunitário — nenhuma organização
- *    aprova sozinha (equivalente on-chain do nosso cofre 2-de-3).
+ *    entre Equipe de Território, Verificação Ambiental e Representante Comunitário — nenhum
+ *    signatário aprova sozinho (equivalente on-chain do nosso cofre 2-de-3).
  *
  *  Princípios do projeto preservados:
  *    - a renda do trabalho de coleta é paga fora deste contrato e é INCONDICIONAL;
@@ -66,8 +66,8 @@ contract FundoInfancia {
     constructor() {
         _implantador = msg.sender;
     }
-    address public institutoViva;            // validação social
-    address public deTrash;                  // auditoria ambiental / metodologia
+    address public equipeTerritorio;         // validação social
+    address public verificacaoAmbiental;     // auditoria ambiental / metodologia
     address public representanteComunitario; // controle social do território
 
     /* ------------------------------------------------------------ pedidos --- */
@@ -91,7 +91,7 @@ contract FundoInfancia {
     mapping(uint256 => mapping(address => bool)) public aprovadoPor; // pedido => validador => já aprovou?
 
     /* ------------------------------------------------------------ eventos --- */
-    event FundoInicializado(address institutoViva, address deTrash, address representanteComunitario);
+    event FundoInicializado(address equipeTerritorio, address verificacaoAmbiental, address representanteComunitario);
     event DepositoRecebido(address indexed de, uint256 valor);
     event FundingSolicitado(uint256 indexed id, address indexed familia, uint256 valor, Categoria categoria, bytes32 evidenciaHash);
     event AskValidado(uint256 indexed id, address indexed validador, uint8 aprovacoes, bool atingiuLimiar);
@@ -101,7 +101,7 @@ contract FundoInfancia {
     /* --------------------------------------------------------- modificadores */
     modifier apenasValidador() {
         require(
-            msg.sender == institutoViva || msg.sender == deTrash || msg.sender == representanteComunitario,
+            msg.sender == equipeTerritorio || msg.sender == verificacaoAmbiental || msg.sender == representanteComunitario,
             "FundoInfancia: apenas signatarios credenciados"
         );
         _;
@@ -110,8 +110,8 @@ contract FundoInfancia {
     /* ---------------------------------------------------------- initialize --- */
     /// @notice Chamada uma única vez pelo contrato principal da Rede Recy ao criar o proxy do piloto.
     function initialize(
-        address _institutoViva,
-        address _deTrash,
+        address _equipeTerritorio,
+        address _verificacaoAmbiental,
         address _representanteComunitario
     ) external {
         require(!_inicializado, "FundoInfancia: ja inicializado");
@@ -124,18 +124,18 @@ contract FundoInfancia {
             "FundoInfancia: apenas quem implantou pode inicializar"
         );
         require(
-            _institutoViva != address(0) && _deTrash != address(0) && _representanteComunitario != address(0),
+            _equipeTerritorio != address(0) && _verificacaoAmbiental != address(0) && _representanteComunitario != address(0),
             "FundoInfancia: signatario invalido"
         );
         require(
-            _institutoViva != _deTrash && _deTrash != _representanteComunitario && _institutoViva != _representanteComunitario,
+            _equipeTerritorio != _verificacaoAmbiental && _verificacaoAmbiental != _representanteComunitario && _equipeTerritorio != _representanteComunitario,
             "FundoInfancia: signatarios devem ser distintos"
         );
         _inicializado = true;
-        institutoViva = _institutoViva;
-        deTrash = _deTrash;
+        equipeTerritorio = _equipeTerritorio;
+        verificacaoAmbiental = _verificacaoAmbiental;
         representanteComunitario = _representanteComunitario;
-        emit FundoInicializado(_institutoViva, _deTrash, _representanteComunitario);
+        emit FundoInicializado(_equipeTerritorio, _verificacaoAmbiental, _representanteComunitario);
     }
 
     /* ------------------------------------------------------------ depósitos */

@@ -54,8 +54,8 @@ const main = async () => {
   console.log('\n🌱 Raízes do Futuro — implantação na Solana devnet\n');
 
   const pagador = chave('pagador-operacao');   // paga as taxas (operação, 15%)
-  const viva = chave('signatario-viva');
-  const detrash = chave('signatario-detrash');
+  const territorio = chave('signatario-territorio');
+  const verificacao = chave('signatario-verificacao');
   const comunidade = chave('signatario-comunidade');
   const maria = chave('familia-maria');
 
@@ -70,12 +70,12 @@ const main = async () => {
   console.log('\n3/6 · Criando o COFRE MULTISIG 2-de-3 (programa SPL Token nativo)');
   const multisig = await createMultisig(
     conexao, pagador,
-    [viva.publicKey, detrash.publicKey, comunidade.publicKey],
+    [territorio.publicKey, verificacao.publicKey, comunidade.publicKey],
     2,
   );
   console.log('  multisig (2-de-3):', multisig.toBase58());
-  console.log('   • Equipe de território  ', viva.publicKey.toBase58());
-  console.log('   • Verificação ambiental ', detrash.publicKey.toBase58());
+  console.log('   • Equipe de território  ', territorio.publicKey.toBase58());
+  console.log('   • Verificação ambiental ', verificacao.publicKey.toBase58());
   console.log('   • Rep. Comunitário      ', comunidade.publicKey.toBase58());
 
   console.log('\n4/6 · Contas de token (cofre e família)');
@@ -95,7 +95,7 @@ const main = async () => {
     cofre.address, contaMaria.address,
     multisig,            // dono da conta é o multisig
     6000,                // R$ 60,00
-    [viva, detrash],     // ✍️✍️ as duas assinaturas reais
+    [territorio, verificacao], // ✍️✍️ as duas assinaturas reais
   );
   console.log('  tx:', explorer('tx', sigBonus));
 
@@ -109,8 +109,8 @@ const main = async () => {
     mint: mint.toBase58(),
     multisig: { endereco: multisig.toBase58(), limiar: '2 de 3' },
     signatarios: {
-      equipeTerritorio: viva.publicKey.toBase58(),
-      verificacaoAmbiental: detrash.publicKey.toBase58(),
+      equipeTerritorio: territorio.publicKey.toBase58(),
+      verificacaoAmbiental: verificacao.publicKey.toBase58(),
       representanteComunitario: comunidade.publicKey.toBase58(),
     },
     contas: { cofre: cofre.address.toBase58(), familiaMaria: contaMaria.address.toBase58() },

@@ -129,18 +129,18 @@ ok(s.transacoes[s.transacoes.length - 1].tipo === 'PROPOSTA', 'tx tipo PROPOSTA'
 const saldoAntes = s.familias[0].saldo;
 const cofreAntes = s.caixas.fundo;
 
-s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'viva' });
+s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'territorio' });
 ok(s.propostas.find(x => x.id === p.id).assinaturas.length === 1, '1ª assinatura registrada');
 ok(s.propostas.find(x => x.id === p.id).status === 'aguardando', '1ª assinatura não executa');
 ok(s.familias[0].saldo === saldoAntes, 'saldo inalterado com 1/2');
 ok(s.transacoes[s.transacoes.length - 1].tipo === 'ASSINATURA', 'tx tipo ASSINATURA');
 
 const nDup = s.transacoes.length;
-s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'viva' });
+s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'territorio' });
 ok(s.transacoes.length === nDup && s.propostas.find(x => x.id === p.id).assinaturas.length === 1,
   'assinatura duplicada do mesmo signatário é rejeitada');
 
-s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'detrash' });
+s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: p.id, signatario: 'verificacao' });
 const pExec = s.propostas.find(x => x.id === p.id);
 ok(pExec.status === 'executada', '2ª assinatura executa a proposta');
 ok(s.familias[0].condicoes.find(c => c.id === condPend.id).status === 'liberada', 'condição → liberada');
@@ -190,7 +190,7 @@ const pAna2 = s.propostas.find(x => x.id === pAna.id);
 ok(pAna2.status === 'aguardando', 'proposta reservada volta a aguardar assinaturas');
 ok(ana2.condicoes[0].status === 'aguardando-assinaturas', 'condição volta a aguardar assinaturas');
 
-s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: pAna2.id, signatario: 'viva' });
+s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: pAna2.id, signatario: 'territorio' });
 s = d(s, { type: 'ASSINAR_PROPOSTA', propostaId: pAna2.id, signatario: 'comunidade' });
 ok(perto(s.familias.find(f => f.id === ana.id).saldo, rendaAna + BONUS_POR_CRIANCA * ana.criancas),
   `Ana Cláudia recebe ${fmt(BONUS_POR_CRIANCA * ana.criancas)} de bônus após as 2 assinaturas, somado à renda dela`);
@@ -213,7 +213,7 @@ secao('9. Salvaguarda: limiar atingido sem saldo volta a reservado');
 let s3 = estadoInicial();
 const p3 = s3.propostas.find(x => x.status === 'aguardando');
 s3.caixas.fundo = 1; // cofre drenado depois da proposta ter sido criada
-s3 = d(s3, { type: 'ASSINAR_PROPOSTA', propostaId: p3.id, signatario: 'detrash' });
+s3 = d(s3, { type: 'ASSINAR_PROPOSTA', propostaId: p3.id, signatario: 'verificacao' });
 const p3f = s3.propostas.find(x => x.id === p3.id);
 ok(p3f.assinaturas.length === 2, 'as 2 assinaturas ficam registradas');
 ok(p3f.status === 'reservada', 'proposta não fica presa em "aguardando": volta a reservada');
@@ -287,10 +287,10 @@ const comConsent = d(comVenda, {
   type: 'REGISTRAR_CONSENTIMENTO', familiaId: p0.familiaId,
   forma: 'presencial-verbal', termoHash: 'e'.repeat(64),
 });
-const s1 = d(comConsent, { type: 'ASSINAR_PROPOSTA', propostaId: p0.id, signatario: 'detrash' });
+const s1 = d(comConsent, { type: 'ASSINAR_PROPOSTA', propostaId: p0.id, signatario: 'verificacao' });
 const opsAss = calcularDeltas(comConsent, s1);
 const assinaturas = opsAss.filter(o => o.tipo === 'assinatura');
-ok(assinaturas.length === 1 && assinaturas[0].signatario === 'detrash', 'só a assinatura nova sobe');
+ok(assinaturas.length === 1 && assinaturas[0].signatario === 'verificacao', 'só a assinatura nova sobe');
 ok(opsAss.some(o => o.tipo === 'extrato' && o.valor === p0.valor), 'liberação gera linha de extrato com o valor do bônus');
 ok(opsAss.filter(o => o.tipo === 'movimento').length === 2, 'liberação move fundo e fundo_liberado');
 ok(opsAss.some(o => o.tipo === 'proposta-atualiza' && o.status === 'executada'), 'proposta muda de status');
@@ -875,6 +875,30 @@ const ancorado = d(fechado, { type: 'ANCORAR_DECISAO', cicloId: fechado.ciclos[0
 ok(ancorado.ciclos[0].ancoragem?.txId === SIG, 'ancoragem da decisão é guardada');
 ok(ancorado.transacoes.some(t => t.tipo === 'ANCORAGEM' && t.real === true),
   'e gera transação ANCORAGEM marcada como real');
+
+/* ---------- signatários: ids atuais e tradução do que foi salvo antes da migração 09 ---------- */
+secao('Signatários do cofre (2-de-3)');
+ok(SIGNATARIOS.map(x => x.id).join(',') === 'territorio,verificacao,comunidade',
+  'os três signatários têm ids de função: territorio, verificacao, comunidade');
+{
+  const { normalizarSignatario, normalizarSignatariosDoEstado, signatarioPor } = store;
+  ok(normalizarSignatario('viva') === 'territorio' && normalizarSignatario('detrash') === 'verificacao',
+    'ids anteriores à migração 09 são traduzidos');
+  ok(normalizarSignatario('comunidade') === 'comunidade', 'comunidade continua igual');
+  ok(signatarioPor('detrash')?.id === 'verificacao', 'signatarioPor aceita o id anterior');
+
+  const salvo = estadoInicial();
+  const pSalva = salvo.propostas.find(x => x.status === 'aguardando');
+  pSalva.assinaturas = ['viva'];
+  salvo.transacoes.push({ tipo: 'ASSINATURA', signatario: 'viva' });
+  normalizarSignatariosDoEstado(salvo);
+  ok(pSalva.assinaturas.join() === 'territorio', 'estado salvo no navegador tem a assinatura traduzida');
+  ok(salvo.transacoes.at(-1).signatario === 'territorio', 'e a transação de assinatura também');
+
+  const repetida = d(salvo, { type: 'ASSINAR_PROPOSTA', propostaId: pSalva.id, signatario: 'territorio' });
+  ok(repetida.propostas.find(x => x.id === pSalva.id).assinaturas.length === 1,
+    'quem assinou com o id antigo não assina de novo com o novo');
+}
 
 /* o hash da decisão tem de depender de TODOS os campos, senão não prova nada */
 const { hashDecisaoColetiva } = await import(

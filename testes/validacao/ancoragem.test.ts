@@ -182,7 +182,7 @@ describe('lote diário', () => {
     const rejeitado: RegistroEvidencia = {
       ...registroDe({ peso: 100 }),
       revisao: {
-        decisao: 'rejeitado', autor: 'coordenacao-viva',
+        decisao: 'rejeitado', autor: 'coordenacao-territorio',
         justificativa: 'pilha já contada de manhã', timestamp: '2026-09-14T18:00:00.000Z',
       },
     };

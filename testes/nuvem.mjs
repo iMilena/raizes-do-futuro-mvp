@@ -179,7 +179,7 @@ try {
     const dup = await inserir('assinaturas', { proposta_id: PROP, signatario: meuSig });
     ok(!dup.ok, `mesmo signatário não assina duas vezes (status ${dup.status})`);
   } else {
-    const recusa = await inserir('assinaturas', { proposta_id: PROP, signatario: 'viva' });
+    const recusa = await inserir('assinaturas', { proposta_id: PROP, signatario: 'territorio' });
     ok(!recusa.ok,
       `sem signatário no papel, a assinatura é RECUSADA pelo banco (status ${recusa.status})`);
     console.log('     (a PK de assinaturas e o 2-de-3 por organizacao estao em: npm test -- autorizacao)');
@@ -232,7 +232,7 @@ try {
   secao('6. Integridade referencial');
   ok(!(await inserir('condicoes', { id: COND + 9, familia_id: 987654321, mes: 'J', tipo: 'x' })).ok,
     'recusa condição apontando para família inexistente');
-  ok(!(await inserir('assinaturas', { proposta_id: 987654321, signatario: 'viva' })).ok,
+  ok(!(await inserir('assinaturas', { proposta_id: 987654321, signatario: 'territorio' })).ok,
     'recusa assinatura de proposta inexistente');
 
   /* ------------------------------------------------------------ limpeza -- */
@@ -318,7 +318,7 @@ if (!process.env.STORE_BUNDLE || !process.env.SYNC_BUNDLE) {
   s = store.reducer(s, { type: 'VALIDAR_COLETA', id: nova.id });
   s = store.reducer(s, { type: 'NOVA_VENDA', payload: { tipo: 'esg', descricao: 'RT relatório', comprador: 'RT', valor: 2000 } });
   const pAberta = s.propostas.find(p => p.status === 'aguardando');
-  s = store.reducer(s, { type: 'ASSINAR_PROPOSTA', propostaId: pAberta.id, signatario: 'detrash' });
+  s = store.reducer(s, { type: 'ASSINAR_PROPOSTA', propostaId: pAberta.id, signatario: 'verificacao' });
   const r1 = await enviar(antes1, s);
   ok(r1.erro === null, `jornada subiu sem erro (${r1.enviadas} operações)${r1.erro ? ' — ' + r1.erro : ''}`);
   ok(sinc.tamanhoFila() === 0, 'fila esvaziou');
