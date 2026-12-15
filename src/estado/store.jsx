@@ -368,10 +368,16 @@ function creditarRenda(state, venda) {
  * aparelhos — uma coleta sobrescreveu outra em silêncio.
  *
  * Milissegundo + sufixo aleatório cabe em bigint e torna a colisão irrelevante
- * na escala do piloto.
+ * na escala do piloto ENTRE aparelhos. DENTRO do mesmo aparelho, não bastava:
+ * abrir o mês cria um compromisso por família no mesmo milissegundo, e com
+ * dezenas deles o sufixo aleatório repetia (paradoxo do aniversário). Dois
+ * compromissos com o mesmo id, e remover um apagava o outro. Por isso cada id
+ * novo é, no mínimo, o anterior + 1.
  */
+let ultimoId = 0;
 function novoId() {
-  return Date.now() * 1000 + Math.floor(Math.random() * 1000);
+  ultimoId = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), ultimoId + 1);
+  return ultimoId;
 }
 /* ---------------------------- rastreio do produto (QR na etiqueta) ---------- */
 /* alfabeto sem O/0/I/1: ninguém erra ao ditar o código por telefone */
